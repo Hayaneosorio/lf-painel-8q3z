@@ -1,0 +1,1079 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Placa FIPE · CRM</title>
+<meta name="theme-color" content="#0b3a8c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* App mobile-first: Avaliar (placa -> FIPE -> oferta) + CRM (quem vende, quem procura, cruzamentos). */
+:root{
+  --bg:#eef1f6; --surface:#ffffff; --fg:#141a26; --muted:#5b6476; --line:#d9dee8;
+  --blue:#0b3a8c; --blue-soft:#e3eafa; --ok:#147a4b; --ok-soft:#e1f3ea; --warn:#a15c00; --warn-soft:#fdf0dc; --err:#b3261e;
+  --wa:#128c4a;
+  --plate-bg:#ffffff; --plate-fg:#111111;
+  --f-plate:"Barlow Condensed","Arial Narrow",sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0e131c; --surface:#171e2b; --fg:#e8ecf3; --muted:#9aa4b8; --line:#2a3345;
+  --blue:#6f9bff; --blue-soft:#1c2a47; --ok:#4cc38a; --ok-soft:#173528; --warn:#f0a94a; --warn-soft:#3a2a12; --err:#ff7a70;
+  --wa:#3fcf7f; color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--f-body);
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:16px;padding-block:20px 24px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header h1{font:700 30px/1 var(--f-plate);letter-spacing:.02em;margin:0;text-transform:uppercase}
+header p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.mode{display:inline-block;margin-top:8px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--blue-soft);color:var(--blue)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.card h2{margin:0;font-size:13px;font-weight:600;color:var(--muted)}
+button,.btn{font:600 15px var(--f-body);border-radius:10px;border:1px solid transparent;padding:12px 16px;cursor:pointer;text-decoration:none;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px}
+.btn-primary{background:var(--blue);color:#fff}
+@media (prefers-color-scheme:dark){.btn-primary{color:#0b1220}}
+.btn-ghost{background:transparent;border-color:var(--line);color:var(--fg)}
+.btn-wa{background:var(--wa);color:#fff}
+@media (prefers-color-scheme:dark){.btn-wa{color:#06180d}}
+.btn-sm{min-height:40px;padding:8px 12px;font-size:14px}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,label.btn:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+#foto,#fotoArq{position:absolute;opacity:0;width:1px;height:1px}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:var(--blue-soft);color:var(--blue);font:600 14px var(--f-body);cursor:pointer;text-align:center}
+.opts label.opt:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.preview{border-radius:10px;overflow:hidden;background:var(--bg);display:flex;justify-content:center}
+.preview img{max-height:220px;width:auto;max-width:100%;display:block}
+.status{font-size:13px;color:var(--muted);min-height:1.2em}
+.status.err{color:var(--err)} .status.ok{color:var(--ok)}
+.bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+
+/* Placa Mercosul */
+.plate{width:100%;max-width:360px;margin:0 auto;border:3px solid #1b1b1b;border-radius:10px;background:var(--plate-bg);overflow:hidden;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.plate .band{background:#003399;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:3px 10px;font:700 12px/1 var(--f-body);letter-spacing:.18em}
+.plate .band .flag{width:20px;height:13px;background:#009c3b;position:relative;border-radius:1px}
+.plate .band .flag::after{content:"";position:absolute;inset:2px 3px;background:#ffdf00;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.plate input{width:100%;border:0;background:transparent;color:var(--plate-fg);text-align:center;
+  font:700 clamp(44px,15vw,64px)/1.15 var(--f-plate);letter-spacing:.08em;text-transform:uppercase;padding:2px 6px 4px}
+.plate input::placeholder{color:#c4c4c4}
+.plate input:focus{outline:none}
+.plate:focus-within{border-color:var(--blue)}
+.hint{font-size:12px;color:var(--muted);text-align:center;margin-top:-6px}
+
+/* Resultado */
+.fipe{display:flex;flex-direction:column;gap:2px;padding:14px;border-radius:10px;background:var(--blue-soft)}
+.fipe .lbl{font-size:12px;font-weight:600;color:var(--blue)}
+.fipe .val{font:700 40px/1.1 var(--f-plate);font-variant-numeric:tabular-nums}
+.fipe .ref{font-size:13px;color:var(--muted)}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 16px}
+dt{color:var(--muted);font-size:13px}
+dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.match{font-size:13px;padding:10px 12px;border-radius:10px;border:1px dashed var(--line);color:var(--muted)}
+.match strong{color:var(--fg)}
+label.field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+select,input.in,textarea{font:16px var(--f-body);padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);width:100%;min-height:44px}
+textarea{min-height:72px;resize:vertical}
+details summary{cursor:pointer;font-weight:600;font-size:14px;min-height:28px}
+details[open] summary{margin-bottom:12px}
+.demo-list{font-size:13px;color:var(--muted)}
+.demo-list button{background:none;border:0;padding:0 2px;min-height:0;color:var(--blue);font:600 13px var(--f-body);text-decoration:underline;cursor:pointer}
+
+/* Avaliação */
+.aval{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:10px;border:1px solid var(--line)}
+.aval .big{font:700 34px/1 var(--f-plate);font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{min-height:40px;padding:6px 12px;background:var(--bg);border:1px solid var(--line);color:var(--fg);font-size:14px}
+.chips button[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.alerta{padding:12px 14px;border-radius:10px;background:var(--ok-soft);color:var(--fg);font-size:14px;display:flex;flex-direction:column;gap:8px}
+.alerta b{color:var(--ok)}
+
+/* CRM listas */
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools .in{flex:1 1 180px}
+.tools select{flex:0 1 170px}
+.leads{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.lead{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.lead .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lead .car{font-weight:600;flex:1 1 auto}
+.pl{font:700 15px/1 var(--f-plate);letter-spacing:.06em;padding:3px 6px;border:2px solid #1b1b1b;border-radius:4px;background:#fff;color:#111;white-space:nowrap}
+.badge{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--bg);color:var(--muted);white-space:nowrap}
+.badge.b-ok{background:var(--ok-soft);color:var(--ok)} .badge.b-warn{background:var(--warn-soft);color:var(--warn)}
+.lead .who{font-size:14px}
+.lead .nums{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lead .nums b{color:var(--fg);font-weight:600;white-space:nowrap}
+.lead .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.lead .acts>*{flex:0 1 auto}
+.lead .hit{font-size:13px;color:var(--ok);font-weight:600}
+.empty{color:var(--muted);text-align:center;padding:24px 8px;font-size:14px}
+.cruz{display:flex;flex-direction:column;gap:8px}
+.cruz .sub{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px}
+
+/* Navegação inferior */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--surface);border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs button{background:none;border:0;border-radius:0;flex-direction:column;gap:2px;min-height:62px;padding:6px 2px;color:var(--muted);font-size:12px;position:relative}
+nav.tabs button[aria-current="page"]{color:var(--blue)}
+nav.tabs button[aria-current="page"]::before{content:"";position:absolute;top:0;left:25%;right:25%;height:3px;background:var(--blue);border-radius:0 0 3px 3px}
+nav.tabs .n{position:absolute;top:6px;left:calc(50% + 8px);background:var(--err);color:#fff;font-size:10px;line-height:16px;min-width:16px;padding:0 4px;border-radius:8px}
+
+/* Diálogo */
+dialog{border:0;border-radius:16px;padding:0;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--surface);color:var(--fg)}
+dialog::backdrop{background:rgba(8,12,20,.55)}
+dialog form{display:flex;flex-direction:column;gap:12px;padding:18px}
+dialog h3{margin:0;font:700 24px/1.1 var(--f-plate);text-transform:uppercase}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid2 .full{grid-column:1/-1}
+.pfield{display:flex;gap:8px}.pfield .in{flex:1;font:700 22px var(--f-plate);letter-spacing:.08em;text-transform:uppercase}
+.pfield .btn,.pfield button{flex:none}
+.sticky-acts{position:sticky;bottom:-18px;background:var(--surface);padding:10px 0 4px;display:flex;gap:10px}
+.sticky-acts>*{flex:1}
+footer{font-size:12px;color:var(--muted);text-align:center}
+.spin{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .7s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:2s}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="titulo">Avaliar carro</h1>
+    <p id="subtitulo">Fotografe a placa, veja a FIPE, faça sua oferta e cadastre o cliente.</p>
+    <span class="mode" id="modo"></span>
+  </header>
+
+  <!-- ======================= LOGIN ======================= -->
+  <main id="v-login" class="view" hidden>
+    <form class="card" id="loginForm" novalidate>
+      <h2 id="loginTit">Entre com o e-mail e a senha que o Fred cadastrou</h2>
+      <div id="loginCampos" style="display:flex;flex-direction:column;gap:12px">
+        <label class="field">E-mail <input class="in" id="lEmail" type="email" autocomplete="username" inputmode="email"></label>
+        <label class="field">Senha <input class="in" id="lSenha" type="password" autocomplete="current-password"></label>
+      </div>
+      <label class="field" id="novaSenhaField" hidden>Nova senha (mínimo 8 caracteres) <input class="in" id="lNova" type="password" autocomplete="new-password"></label>
+      <button class="btn-primary" type="submit" id="loginBtn">Entrar</button>
+      <div class="status" id="loginStatus" role="status"></div>
+    </form>
+  </main>
+
+  <!-- ======================= AVALIAR ======================= -->
+  <main id="v-avaliar" class="view">
+  <div style="display:flex;flex-direction:column;gap:16px">
+  <section class="card" aria-labelledby="t1">
+    <h2 id="t1">1 · Placa</h2>
+    <div class="opts">
+      <label class="opt" for="foto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Tirar foto</label>
+      <label class="opt" for="fotoArq"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>Anexar foto</label>
+      <button type="button" class="opt" id="digitar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 12h.01M10 12h.01M14 12h.01M18 12h.01"/></svg>Digitar placa</button>
+    </div>
+    <input type="file" id="foto" accept="image/*" capture="environment">
+    <input type="file" id="fotoArq" accept="image/*">
+    <div class="preview" id="previewBox" hidden><img id="preview" alt="Foto enviada da placa"></div>
+    <div class="bar" id="barBox" hidden><i id="bar"></i></div>
+    <div class="status" id="ocrStatus" role="status"></div>
+    <div class="plate">
+      <div class="band"><span>BRASIL</span><span class="flag" aria-hidden="true"></span></div>
+      <input id="placa" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="ABC1D23" aria-label="Placa do veículo">
+    </div>
+    <p class="hint">Confira a leitura e corrija se preciso. Aceita Mercosul e modelo antigo.</p>
+    <button class="btn-primary" id="consultar" disabled>Consultar veículo</button>
+    <p class="demo-list" id="demoList" style="margin:0"></p>
+  </section>
+
+  <section class="card" id="resCard" hidden aria-labelledby="t2" aria-live="polite">
+    <h2 id="t2">2 · Resultado</h2>
+    <div class="status" id="resStatus"></div>
+    <div class="fipe" id="fipeBox" hidden>
+      <span class="lbl">Valor tabela FIPE</span>
+      <span class="val" id="fValor">–</span>
+      <span class="ref" id="fRef"></span>
+    </div>
+    <dl id="dados" hidden>
+      <dt>Marca</dt><dd id="dMarca">–</dd>
+      <dt>Modelo</dt><dd id="dModelo">–</dd>
+      <dt>Versão</dt><dd id="dVersao">–</dd>
+      <dt>Ano fab./mod.</dt><dd id="dAno">–</dd>
+      <dt>Combustível</dt><dd id="dComb">–</dd>
+      <dt>Código FIPE</dt><dd id="dCod">–</dd>
+    </dl>
+    <div class="match" id="matchBox" hidden></div>
+    <label class="field" id="versaoField" hidden>Versão na tabela FIPE <select id="versaoSel"></select></label>
+
+    <button class="btn-primary" id="cadMesmo" hidden>Cadastrar cliente com essa placa</button>
+    <div id="interessados" hidden></div>
+
+    <div class="aval" id="avalBox" hidden>
+      <h2>3 · Sua avaliação</h2>
+      <label class="field">Minha oferta (R$)
+        <input class="in" id="oferta" inputmode="numeric" placeholder="Ex.: 62.000" autocomplete="off">
+      </label>
+      <div class="chips" id="chips" aria-label="Oferta como porcentagem da FIPE"></div>
+      <div class="status" id="ofertaInfo"></div>
+      <button class="btn-primary" id="cadVenda">Cadastrar cliente que quer vender</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <details id="manual">
+      <summary>Escolher o carro na tabela FIPE (marca, modelo, ano)</summary>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <label class="field">Tipo
+          <select id="mTipo"><option value="carros">Carro</option><option value="motos">Moto</option><option value="caminhoes">Caminhão</option></select>
+        </label>
+        <label class="field">Marca <select id="mMarca" disabled><option>Carregando…</option></select></label>
+        <label class="field">Modelo / versão <select id="mModelo" disabled></select></label>
+        <label class="field">Ano <select id="mAno" disabled></select></label>
+      </div>
+    </details>
+  </section>
+  </div>
+  </main>
+
+  <!-- ======================= VENDEDORES ======================= -->
+  <main id="v-vendas" class="view" hidden>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <button class="btn-primary" id="novaVenda">+ Cliente quer vender</button>
+      <div class="tools">
+        <input class="in" id="qV" type="search" placeholder="Buscar nome, placa, modelo…" aria-label="Buscar clientes que querem vender">
+        <select id="fV" aria-label="Filtrar por status"></select>
+      </div>
+      
+      <ul class="leads" id="listaV"></ul>
+    </div>
+  </main>
+
+  <!-- ======================= PROCURAS ======================= -->
+  <main id="v-compras" class="view" hidden>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <button class="btn-primary" id="novaCompra">+ Cliente procurando carro</button>
+      <div class="tools">
+        <input class="in" id="qC" type="search" placeholder="Buscar nome, modelo…" aria-label="Buscar clientes procurando carro">
+        <select id="fC" aria-label="Filtrar por status"></select>
+      </div>
+      <ul class="leads" id="listaC"></ul>
+    </div>
+  </main>
+
+  <!-- ======================= CRUZAMENTOS ======================= -->
+  <main id="v-cruz" class="view" hidden>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <ul class="leads" id="listaX"></ul>
+      <section class="card" id="contaCard" hidden>
+        <h2>Conta</h2>
+        <p style="margin:0" id="contaInfo"></p>
+        <button class="btn-primary" id="migrarBtn" hidden></button>
+        <div class="row">
+          <button class="btn-ghost" id="trocarSenha">Alterar minha senha</button>
+          <button class="btn-ghost" id="sairBtn">Sair</button>
+        </div>
+        <div class="status" id="contaStatus" role="status"></div>
+      </section>
+      <section class="card">
+        <h2>Backup dos dados</h2>
+        <p class="status" style="margin:0" id="bkInfo">Os cadastros ficam salvos neste aparelho. Faça backup com frequência e restaure em outro celular se precisar.</p>
+        <div class="row">
+          <button class="btn-ghost" id="expCsv">Exportar planilha (CSV)</button>
+          <button class="btn-ghost" id="expJson">Baixar backup</button>
+        </div>
+        <label class="btn btn-ghost" for="impJson">Restaurar backup</label>
+        <input type="file" id="impJson" accept="application/json,.json" hidden>
+        <div class="status" id="bkStatus" role="status"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>Valores: Tabela FIPE (API pública Parallelum / BrasilAPI). Preço médio de referência, não é oferta de compra.</footer>
+</div>
+
+<nav class="tabs" aria-label="Seções">
+  <button data-v="avaliar" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Avaliar</button>
+  <button data-v="vendas"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 16l1.5-5h11l1.5 5M4 16h16v3H4zM7 19v2M17 19v2"/></svg>Querem vender<span class="n" id="nV" hidden></span></button>
+  <button data-v="compras"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>Procurando<span class="n" id="nC" hidden></span></button>
+  <button data-v="cruz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h11l-3-3M20 17H9l3 3"/></svg>Cruzamentos<span class="n" id="nX" hidden></span></button>
+</nav>
+
+<dialog id="dlg" aria-labelledby="dlgTit">
+  <form id="dlgForm" novalidate>
+    <h3 id="dlgTit">Cliente</h3>
+    <div class="grid2" id="dlgCampos"></div>
+    <div class="status err" id="dlgErr"></div>
+    <button type="button" class="btn-ghost" id="dlgExcluir" hidden style="color:var(--err)">Excluir este cadastro</button>
+    <div class="sticky-acts">
+      <button type="button" class="btn-ghost" id="dlgCancel">Cancelar</button>
+      <button type="submit" class="btn-primary">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+/* ======================== CONFIGURAÇÃO ======================== */
+const CONFIG = {
+  // Provedor que converte PLACA -> dados do veículo (serviço pago). Vazio = escolher o carro na FIPE.
+  // Use {placa} na URL. Ex.: 'https://seu-servidor.com/api/placa/{placa}'
+  // Em produção aponte para o SEU servidor, que guarda o token. Token no navegador fica visível.
+  provedor: { url: '', token: '' },
+  // Consulta de placa pelo banco (Supabase Edge Function "consultar-placa", que guarda a chave do provedor).
+  // Deixe true depois de publicar a função (veja o arquivo consultar-placa.ts).
+  placaViaSupabase: false,
+  fipeBase: 'https://parallelum.com.br/fipe/api/v1',
+  brasilApiPreco: 'https://brasilapi.com.br/api/fipe/preco/v1/',
+  nomeLoja: 'Loja do Fred',
+  // Banco de dados online (Supabase). Cole aqui os dados de Project Settings > API.
+  // Vazio = os cadastros ficam só neste aparelho (modo local).
+  // A chave "anon / publishable" pode ficar no app: quem protege os dados é o login + as regras do banco.
+  supabase: { url: '', chave: '' }
+};
+const ST_V = ['Avaliado','Negociando','Comprei (no estoque)','Não fechou','Vendido'];
+const ST_C = ['Procurando','Atendido','Desistiu'];
+
+/* ======================== UTILITÁRIOS ======================== */
+const $ = id => document.getElementById(id);
+const norm = s => String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
+const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const limparPlaca = s => norm(s).replace(/[^A-Z0-9]/g,'').slice(0,7);
+const placaValida = p => /^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(p);
+const fmtPlaca = p => /^[A-Z]{3}[0-9]{4}$/.test(p) ? p.slice(0,3)+'-'+p.slice(3) : (p||'');
+const BRL = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const fmtR = n => n ? BRL.format(n) : '–';
+function parseMoney(s){
+  if(typeof s==='number') return s;
+  let t = String(s||'').replace(/[^\d,.]/g,'');
+  if(!t) return 0;
+  if(t.includes(',')) t = t.replace(/\./g,'').replace(',','.'); else t = t.replace(/\./g,'');
+  return Math.round(Number(t)) || 0;
+}
+const fmtTel = s => { const d=String(s||'').replace(/\D/g,'').slice(0,11);
+  if(d.length<3) return d; if(d.length<7) return `(${d.slice(0,2)}) ${d.slice(2)}`;
+  return d.length===11 ? `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}` : `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`; };
+function waLink(tel, msg){ let d=String(tel||'').replace(/\D/g,''); if(d.length<=11) d='55'+d; return `https://wa.me/${d}?text=${encodeURIComponent(msg)}`; }
+const tokens = s => norm(s).replace(/[()\/,.-]/g,' ').split(/\s+/).filter(Boolean);
+async function getJSON(url, opts){ const r = await fetch(url, opts); if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }
+const cache = new Map();
+const getCached = url => { if(!cache.has(url)) cache.set(url, getJSON(url).catch(e=>{cache.delete(url);throw e;})); return cache.get(url); };
+const carroTxt = v => [v.marca, v.modelo, v.versao].filter(Boolean).join(' ') || 'Carro sem modelo';
+
+/* ======================== BANCO LOCAL ======================== */
+/* Dois modos: LOCAL (localStorage, um aparelho) e NUVEM (Supabase, todos os aparelhos, com login).
+   No modo nuvem o localStorage guarda só uma cópia para abrir rápido. */
+const KEY = 'lojaFred.crm.v1', KEY_CACHE = 'lojaFred.cache.v1';
+let DB = { leads: [] };
+const NUVEM = !!(CONFIG.supabase.url && CONFIG.supabase.chave);
+const sb = NUVEM && window.supabase ? window.supabase.createClient(CONFIG.supabase.url, CONFIG.supabase.chave) : null;
+let usuario = '';
+const CAMPOS_DB = ['tipo','status','nome','tel','placa','marca','modelo','versao','anoFab','anoMod','comb','cor','km','fipeValor','fipeCod','fipeMes','oferta','pedido','anoMin','anoMax','precoMax','obs'];
+const snake = k => k.replace(/[A-Z]/g, m=>'_'+m.toLowerCase());
+const toRow = l => Object.fromEntries(CAMPOS_DB.map(k=>[snake(k), l[k]===''||l[k]==null ? null : l[k]]));
+const fromRow = r => { const o = { id:r.id, criado:r.criado, atualizado:r.atualizado, criadoPor:r.criado_por||'' }; CAMPOS_DB.forEach(k=>o[k]=r[snake(k)]??''); return o; };
+const lerLocal = k => { try{ const j = JSON.parse(localStorage.getItem(k)||'null'); return j && Array.isArray(j.leads) ? j : null; }catch(_){ return null; } };
+const escreverLocal = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(_){ return false; } };
+const novoId = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const assinatura = l => norm([l.tipo,l.nome,String(l.tel).replace(/\D/g,''),l.placa,l.marca,l.modelo].join('|'));
+
+async function carregar(){
+  if(!NUVEM){ DB = lerLocal(KEY) || { leads: [] }; renderTudo(); return; }
+  const c = lerLocal(KEY_CACHE); if(c){ DB = c; renderTudo(); }
+  const { data, error } = await sb.from('leads').select('*').order('criado', { ascending:false });
+  if(error) throw error;
+  DB = { leads: data.map(fromRow) }; escreverLocal(KEY_CACHE, DB); renderTudo();
+}
+function aplicarLocal(lead){
+  const i = DB.leads.findIndex(l=>l.id===lead.id);
+  if(i>=0) DB.leads[i] = lead; else DB.leads.unshift(lead);
+  escreverLocal(NUVEM ? KEY_CACHE : KEY, DB) || NUVEM || alert('Não consegui salvar neste aparelho. Faça um backup.');
+  renderTudo();
+}
+async function salvar(lead){
+  const now = new Date().toISOString();
+  if(!NUVEM){
+    const ant = DB.leads.find(l=>l.id===lead.id);
+    const novo = ant ? {...ant, ...lead, atualizado: now} : {...lead, id: novoId(), criado: now, atualizado: now};
+    aplicarLocal(novo); return novo;
+  }
+  const row = toRow(lead);
+  const q = lead.id ? sb.from('leads').update({...row, atualizado: now}).eq('id', lead.id)
+                    : sb.from('leads').insert({...row, criado_por: usuario});
+  const { data, error } = await q.select().single();
+  if(error) throw error;
+  const novo = fromRow(data); aplicarLocal(novo); return novo;
+}
+async function excluir(id){
+  if(NUVEM){ const { error } = await sb.from('leads').delete().eq('id', id); if(error) throw error; }
+  DB.leads = DB.leads.filter(x=>x.id!==id); escreverLocal(NUVEM ? KEY_CACHE : KEY, DB); renderTudo();
+}
+// Importa vários cadastros (backup ou dados antigos do aparelho), pulando os que já existem.
+async function importar(lista){
+  const ja = new Set(DB.leads.map(assinatura));
+  const novos = lista.filter(l=>l && (l.tipo==='venda'||l.tipo==='compra') && l.nome && !ja.has(assinatura(l)));
+  if(!novos.length) return 0;
+  if(!NUVEM){ novos.forEach(l=>DB.leads.push({...l, id: l.id||novoId()})); escreverLocal(KEY, DB); renderTudo(); return novos.length; }
+  const rows = novos.map(l=>({...toRow(l), criado: l.criado||new Date().toISOString(), criado_por: l.criadoPor||usuario}));
+  for(let i=0;i<rows.length;i+=200){ const { error } = await sb.from('leads').insert(rows.slice(i,i+200)); if(error) throw error; }
+  await carregar(); return novos.length;
+}
+function assinarMudancas(){
+  sb.channel('leads-sync').on('postgres_changes', { event:'*', schema:'public', table:'leads' }, p=>{
+    if(p.eventType==='DELETE'){ DB.leads = DB.leads.filter(l=>l.id!==p.old.id); escreverLocal(KEY_CACHE, DB); renderTudo(); }
+    else aplicarLocal(fromRow(p.new));
+  }).subscribe();
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && usuario) carregar().catch(()=>{}); });
+}
+const vendas = () => DB.leads.filter(l=>l.tipo==='venda');
+const compras = () => DB.leads.filter(l=>l.tipo==='compra');
+try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(_){}
+
+/* ======================== CRUZAMENTO ======================== */
+// Uma procura combina com um carro se marca/modelo batem, o ano está na faixa e o preço cabe (tolerância 5%).
+function combina(c, v){
+  if(!c.marca && !c.modelo) return false;
+  if(c.marca){ const a=norm(c.marca), b=norm(v.marca); if(!b || !(b.includes(a)||a.includes(b))) return false; }
+  if(c.modelo){ const alvo = norm([v.marca,v.modelo,v.versao].join(' ')); if(!tokens(c.modelo).every(t=>alvo.includes(t))) return false; }
+  const ano = Number(v.anoMod)||0;
+  if(ano && c.anoMin && ano < Number(c.anoMin)) return false;
+  if(ano && c.anoMax && ano > Number(c.anoMax)) return false;
+  const preco = v.pedido || v.fipeValor || v.oferta || 0;
+  if(c.precoMax && preco && preco > c.precoMax*1.05) return false;
+  return true;
+}
+const vendaAtiva = v => v.status!=='Vendido';
+const compraAtiva = c => c.status==='Procurando';
+const matchesDaCompra = c => vendas().filter(v=>vendaAtiva(v) && combina(c,v));
+const matchesDaVenda = v => compras().filter(c=>compraAtiva(c) && combina(c,v));
+
+const msgVendedor = v => `Olá ${v.nome.split(' ')[0]}, tudo bem? Aqui é da ${CONFIG.nomeLoja}. Você ainda está com o ${[v.marca,v.modelo,v.anoMod].filter(Boolean).join(' ')}? Tenho um cliente procurando um carro assim e posso melhorar a proposta.`;
+const msgComprador = (c,v) => `Olá ${c.nome.split(' ')[0]}, tudo bem? Aqui é da ${CONFIG.nomeLoja}. Apareceu um ${[v.marca,v.modelo,v.versao,v.anoMod].filter(Boolean).join(' ')} que combina com o que você procura. Quer saber mais?`;
+
+/* ======================== OCR DA PLACA ======================== */
+const L2D = {O:'0',Q:'0',D:'0',U:'0',I:'1',L:'1',J:'1',Z:'2',S:'5',B:'8',G:'6',T:'7',A:'4'};
+const D2L = {'0':'O','1':'I','2':'Z','4':'A','5':'S','6':'G','7':'T','8':'B'};
+function corrigirJanela(w){
+  let fix = 0, out = '';
+  for(let i=0;i<7;i++){
+    let c = w[i];
+    const querLetra = i<3, querNum = i===3||i>4;
+    if(querLetra && /[0-9]/.test(c)){ if(!D2L[c]) return null; c = D2L[c]; fix++; }
+    if(querNum && /[A-Z]/.test(c)){ if(!L2D[c]) return null; c = L2D[c]; fix++; }
+    out += c;
+  }
+  return placaValida(out) ? {placa:out, fix} : null;
+}
+function extrairPlaca(texto){
+  const fontes = norm(texto).split(/\n+/).map(l=>l.replace(/[^A-Z0-9]/g,''));
+  fontes.push(fontes.join(''));
+  let melhor = null;
+  fontes.forEach((s, idx) => {
+    for(let i=0;i+7<=s.length;i++){
+      const r = corrigirJanela(s.slice(i,i+7));
+      if(!r) continue;
+      const score = r.fix*2 + (idx===fontes.length-1 ? 1 : 0);
+      if(!melhor || score < melhor.score) melhor = {...r, score};
+    }
+  });
+  return melhor ? melhor.placa : null;
+}
+function prepararImagem(img){
+  const W = Math.min(1800, Math.max(1000, img.naturalWidth));
+  const H = Math.round(img.naturalHeight * W / img.naturalWidth);
+  const c = document.createElement('canvas'); c.width=W; c.height=H;
+  const ctx = c.getContext('2d'); ctx.drawImage(img,0,0,W,H);
+  const d = ctx.getImageData(0,0,W,H), p = d.data;
+  let min=255,max=0; const g = new Uint8ClampedArray(W*H);
+  for(let i=0,j=0;i<p.length;i+=4,j++){ const v = (p[i]*.299+p[i+1]*.587+p[i+2]*.114)|0; g[j]=v; if(v<min)min=v; if(v>max)max=v; }
+  const k = 255/Math.max(1,max-min);
+  for(let i=0,j=0;i<p.length;i+=4,j++){ const v=(g[j]-min)*k; p[i]=p[i+1]=p[i+2]=v; }
+  ctx.putImageData(d,0,0);
+  return c;
+}
+let worker = null;
+async function getWorker(){
+  if(worker) return worker;
+  worker = await Tesseract.createWorker('eng', 1, { logger: m => { if(m.status==='recognizing text') $('bar').style.width = Math.round(m.progress*100)+'%'; }});
+  await worker.setParameters({ tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-', tessedit_pageseg_mode:'11' });
+  return worker;
+}
+async function ocrDaImagem(img){
+  const w = await getWorker();
+  const { data } = await w.recognize(prepararImagem(img));
+  return extrairPlaca(data.text);
+}
+async function lerPlacaDaFoto(file){
+  const st = $('ocrStatus'); st.className='status';
+  $('preview').src = URL.createObjectURL(file); $('previewBox').hidden = false;
+  await new Promise((ok,ko)=>{ $('preview').onload=ok; $('preview').onerror=ko; });
+  if(typeof Tesseract==='undefined'){ st.textContent='Leitura automática indisponível. Digite a placa.'; st.className='status err'; return; }
+  $('barBox').hidden=false; $('bar').style.width='0'; st.textContent='Lendo a placa…';
+  try{
+    const placa = await ocrDaImagem($('preview'));
+    if(placa){ setPlaca(placa); st.textContent='Placa lida: '+fmtPlaca(placa)+'. Confira antes de consultar.'; st.className='status ok'; }
+    else { st.textContent='Não consegui ler a placa. Tente uma foto mais de perto, ou digite.'; st.className='status err'; $('placa').focus(); }
+  }catch(e){ st.textContent='Erro na leitura ('+e.message+'). Digite a placa.'; st.className='status err'; }
+  finally{ $('barBox').hidden=true; }
+}
+
+/* ======================== PLACA -> VEÍCULO ======================== */
+function normalizarResposta(j){
+  const g = (...ks) => { for(const k of ks){ const v = k.split('.').reduce((o,p)=>o==null?o:o[p], j); if(v!=null && v!=='') return v; } return ''; };
+  if(j && j.result==='not_found') throw Object.assign(new Error('placa não encontrada'), { naoAchou:true });
+  if(j && j.vehicle){ const x = j.vehicle, f = x.fipe||{};
+    return { marca:x.brand||'', modelo:x.model||'', versao:x.version||'', anoFabricacao:Number(x.manufacture_year)||'', anoModelo:Number(x.model_year)||'',
+      combustivel:x.fuel||'', cor:x.color||'', tipo: /moto/i.test(x.type||'') ? 'motos' : /caminh/i.test(x.type||'') ? 'caminhoes' : 'carros',
+      codigoFipe:f.code||'', fipeValorProvedor: typeof f.amount==='string' && /^\d+\.\d{1,2}$/.test(f.amount) ? Number(f.amount) : (f.amount||'') }; }
+  const fipe = Array.isArray(j.fipe) ? j.fipe[0] : (j.fipe||{});
+  return {
+    marca: g('marca','MARCA','brand'), modelo: g('modelo','MODELO','model'), versao: g('versao','VERSAO','submodelo','version'),
+    anoFabricacao: Number(g('anoFabricacao','ano','ANO','ano_fabricacao')) || '',
+    anoModelo: Number(g('anoModelo','ANO_MODELO','ano_modelo')) || '',
+    combustivel: g('combustivel','COMBUSTIVEL','fuel'), cor: g('cor','COR','color'), tipo: 'carros',
+    codigoFipe: g('codigoFipe','codigo_fipe') || fipe.codigo || fipe.codigo_fipe || ''
+  };
+}
+async function consultarPlaca(placa){
+  if(CONFIG.placaViaSupabase && sb){
+    const { data, error } = await sb.functions.invoke('consultar-placa', { body: { placa } });
+    if(error){ let m = error.message; try{ const j = await error.context.json(); m = j.erro || m; }catch(_){} throw new Error(m); }
+    return normalizarResposta(data);
+  }
+  if(CONFIG.provedor.url){
+    const headers = CONFIG.provedor.token ? { Authorization: 'Bearer '+CONFIG.provedor.token } : {};
+    return normalizarResposta(await getJSON(CONFIG.provedor.url.replace('{placa}', placa), { headers }));
+  }
+  throw Object.assign(new Error('sem serviço de placa'), { semProvedor:true });
+}
+
+/* ======================== VEÍCULO -> FIPE ======================== */
+const SINONIMOS = { TURBO:['TB','TURBO','TSI','TFSI'], AUTOMATICO:['AUT'], AUT:['AUT'], MANUAL:['MEC'], HATCH:['HATCH','HB'], SEDAN:['SEDAN','SD'], FLEX:['FLEX','FLEXFUEL'] };
+function pontuar(nomeFipe, modelo, versao){
+  const alvo = new Set(tokens(nomeFipe)); const tm = tokens(modelo);
+  if(!tm.length || !tm.every(t=>alvo.has(t) || [...alvo].some(a=>a.startsWith(t)))) return 0;
+  let s = 10;
+  for(const t of tokens(versao)){ const alts = SINONIMOS[t] || [t]; if(alts.some(a=>alvo.has(a))) s += (/\d/.test(t) ? 3 : 2); }
+  return s - alvo.size*0.05;
+}
+function acharMarca(marcas, nome){
+  const n = norm(nome);
+  return marcas.find(m=>norm(m.nome)===n) || marcas.find(m=>norm(m.nome).split(/[\s-]+/).includes(n)) || marcas.find(m=>norm(m.nome).includes(n));
+}
+function acharAno(anos, anoModelo, combustivel){
+  const doAno = anos.filter(a=>String(a.codigo).startsWith(String(anoModelo)+'-'));
+  if(!doAno.length) return null;
+  const c = norm(combustivel); const pref = c==='FLEX' ? 'GASOLINA' : c;
+  return doAno.find(a=>norm(a.nome).includes(pref)) || doAno[0];
+}
+async function precoPorCodigo(codigo, anoModelo){
+  const lista = await getJSON(CONFIG.brasilApiPreco + encodeURIComponent(codigo));
+  const it = lista.find(x=>Number(x.anoModelo)===Number(anoModelo)) || null;
+  return it && { valor: it.valor, marca: it.marca, modelo: it.modelo, codigoFipe: it.codigoFipe, mes: it.mesReferencia, combustivel: it.combustivel };
+}
+async function precoParallelum(tipo, marcaCod, modeloCod, anoCod){
+  const j = await getCached(`${CONFIG.fipeBase}/${tipo}/marcas/${marcaCod}/modelos/${modeloCod}/anos/${anoCod}`);
+  return { valor: j.Valor, marca: j.Marca, modelo: j.Modelo, codigoFipe: j.CodigoFipe, mes: j.MesReferencia, combustivel: j.Combustivel, ano: j.AnoModelo };
+}
+
+/* ======================== FLUXO DE AVALIAÇÃO ======================== */
+let atual = null;  // contexto da troca de versão
+let ultimo = null; // { placa, v, p } última consulta com preço, usada para cadastrar
+function setPlaca(p){ $('placa').value = p; atualizarBotao(); }
+function atualizarBotao(){ $('consultar').disabled = !placaValida(limparPlaca($('placa').value)); }
+function resStatus(msg, cls=''){ const s=$('resStatus'); s.textContent=msg; s.className='status '+cls; s.hidden=!msg; }
+function limparResultado(){ ['fipeBox','dados','matchBox','versaoField','avalBox','interessados','cadMesmo'].forEach(id=>$(id).hidden=true); ultimo=null; }
+function mostrarVeiculo(v){
+  $('dados').hidden=false;
+  $('dMarca').textContent = v.marca||'–'; $('dModelo').textContent = v.modelo||'–'; $('dVersao').textContent = v.versao||'–';
+  $('dAno').textContent = (v.anoFabricacao||'–')+' / '+(v.anoModelo||'–'); $('dComb').textContent = v.combustivel||'–';
+  $('dCod').textContent = v.codigoFipe||'–';
+}
+function mostrarPreco(p, placa, v){
+  $('fipeBox').hidden=false;
+  $('fValor').textContent = p.valor;
+  $('fRef').textContent = 'Referência: '+(p.mes||'').trim()+(p.modelo ? ' · '+p.modelo : '');
+  $('dCod').textContent = p.codigoFipe||'–';
+  ultimo = { placa, v, p };
+  $('oferta').value = ''; montarChips(); atualizarOfertaInfo();
+  $('avalBox').hidden = false;
+  mostrarInteressados();
+}
+function montarChips(){
+  const fipe = parseMoney(ultimo && ultimo.p.valor);
+  $('chips').innerHTML = fipe ? [75,80,85,90].map(pc=>`<button type="button" data-pc="${pc}" aria-pressed="false">${pc}% · ${esc(fmtR(Math.round(fipe*pc/100/500)*500))}</button>`).join('') : '';
+}
+function atualizarOfertaInfo(){
+  const fipe = parseMoney(ultimo && ultimo.p.valor), of = parseMoney($('oferta').value);
+  $('ofertaInfo').textContent = fipe && of ? `Oferta de ${fmtR(of)} = ${(of/fipe*100).toFixed(1).replace('.',',')}% da FIPE (diferença de ${fmtR(fipe-of)}).` : '';
+  [...$('chips').children].forEach(b=>b.setAttribute('aria-pressed', String(fipe && of===Math.round(fipe*b.dataset.pc/100/500)*500)));
+}
+function mostrarInteressados(){
+  const box = $('interessados'); if(!ultimo){ box.hidden=true; return; }
+  const v = rascunhoVenda();
+  const ms = matchesDaVenda(v);
+  if(!ms.length){ box.hidden=true; return; }
+  box.hidden=false;
+  box.innerHTML = `<div class="alerta"><span><b>${ms.length} cliente${ms.length>1?'s procuram':' procura'} um carro assim.</b> Bom argumento para fechar a compra.</span>
+    ${ms.map(c=>`<span>${esc(c.nome)} · ${esc(fmtTel(c.tel))}${c.precoMax?' · paga até '+esc(fmtR(c.precoMax)):''}</span>`).join('')}</div>`;
+}
+function rascunhoVenda(){
+  const {placa, v, p} = ultimo;
+  return { tipo:'venda', status:'Avaliado', placa: placa||'', marca: v.marca||p.marca||'', modelo: v.modelo||'', versao: v.versao||p.modelo||'',
+    anoFab: v.anoFabricacao||'', anoMod: (typeof v.anoModelo==='number'?v.anoModelo:'') || (p.ano && p.ano!==32000 ? p.ano : '') || '', comb: v.combustivel||p.combustivel||'', cor: v.cor||'',
+    fipeValor: parseMoney(p.valor), fipeCod: p.codigoFipe||'', fipeMes: (p.mes||'').trim(), oferta: parseMoney($('oferta').value) };
+}
+
+// Do veículo (vindo da placa) até o preço FIPE. Usado na aba Avaliar e no cadastro.
+async function fipeDoVeiculo(v){
+  if(v.codigoFipe){
+    try{ const p = await precoPorCodigo(v.codigoFipe, v.anoModelo); if(p) return { p }; }catch(_){}
+    if(v.fipeValorProvedor){ const n = parseMoney(v.fipeValorProvedor); if(n) return { p: { valor: fmtR(n), codigoFipe: v.codigoFipe, mes: 'informado pelo serviço de placa' } }; }
+  }
+  const tipo = v.tipo||'carros';
+  const marcas = await getCached(`${CONFIG.fipeBase}/${tipo}/marcas`);
+  const marca = acharMarca(marcas, v.marca);
+  if(!marca) throw new Error('Marca "'+v.marca+'" não encontrada na FIPE.');
+  const { modelos } = await getCached(`${CONFIG.fipeBase}/${tipo}/marcas/${marca.codigo}/modelos`);
+  const cands = modelos.map(m=>({...m, s: pontuar(m.nome, v.modelo, v.versao)})).filter(m=>m.s>0).sort((a,b)=>b.s-a.s);
+  if(!cands.length) throw new Error('Modelo "'+v.modelo+'" não encontrado na FIPE.');
+  for(const c of cands.slice(0,6)){
+    const anos = await getCached(`${CONFIG.fipeBase}/${tipo}/marcas/${marca.codigo}/modelos/${c.codigo}/anos`);
+    const a = acharAno(anos, v.anoModelo, v.combustivel);
+    if(a) return { p: await precoParallelum(tipo, marca.codigo, c.codigo, a.codigo), cands, escolhido: c, tipo, marcaCod: marca.codigo };
+  }
+  throw new Error('Não achei a versão com ano-modelo '+v.anoModelo+' na FIPE.');
+}
+let veicTemp = null; // dados da placa mesmo quando a FIPE falha
+async function consultar(){
+  const placa = limparPlaca($('placa').value);
+  if(!placaValida(placa)) return;
+  const btn = $('consultar'); btn.disabled=true; btn.innerHTML='<span class="spin"></span> Consultando…';
+  $('resCard').hidden=false; limparResultado(); veicTemp = null;
+  resStatus('Buscando dados do veículo…');
+  try{
+    let v;
+    try{ v = await consultarPlaca(placa); }
+    catch(e){
+      const motivo = e.semProvedor ? 'Placa '+fmtPlaca(placa)+' anotada.'
+                   : e.naoAchou ? 'O serviço de consulta não encontrou essa placa.' : 'Falha ao consultar a placa ('+e.message+').';
+      resStatus(motivo+' Agora escolha marca, modelo e ano logo abaixo para ver a FIPE. A placa vai junto no cadastro.', e.semProvedor ? '' : 'err');
+      $('cadMesmo').hidden = false; abrirManual(); return;
+    }
+    mostrarVeiculo(v);
+    const ja = vendas().find(l=>l.placa===placa);
+    resStatus(ja ? `Atenção: essa placa já está cadastrada (${ja.nome}, ${ja.status}). Buscando FIPE…` : 'Buscando valor na tabela FIPE…', ja?'err':'');
+    const fim = () => resStatus(ja ? `Essa placa já está cadastrada para ${ja.nome} (${ja.status}).` : '', ja?'err':'');
+
+    veicTemp = v;
+    const r = await fipeDoVeiculo(v);
+    fim(); mostrarPreco(r.p, placa, v);
+    if(r.cands){ atual = { v, tipo: r.tipo, marcaCod: r.marcaCod, placa }; mostrarCandidatos(r.cands.slice(0,12), r.escolhido.codigo); }
+  }catch(e){ resStatus(e.message, 'err'); $('cadMesmo').hidden = false; }
+  finally{ btn.textContent='Consultar veículo'; atualizarBotao(); }
+}
+function mostrarCandidatos(cands, sel){
+  const box = $('matchBox'); box.hidden=false; box.textContent='';
+  box.append('Versão encontrada pela semelhança do nome: ');
+  const b = document.createElement('strong'); b.textContent = cands.find(c=>c.codigo===sel).nome; box.append(b);
+  if(cands.length<2){ box.append('.'); return; }
+  box.append('. Se não for essa, escolha a correta:');
+  const s = $('versaoSel'); s.textContent='';
+  cands.forEach(c=>{ const o=document.createElement('option'); o.value=c.codigo; o.textContent=c.nome; if(c.codigo===sel) o.selected=true; s.append(o); });
+  $('versaoField').hidden=false;
+}
+$('versaoSel').addEventListener('change', async e=>{
+  if(!atual) return;
+  const { v, tipo, marcaCod, placa } = atual;
+  resStatus('Atualizando valor…');
+  try{
+    const anos = await getCached(`${CONFIG.fipeBase}/${tipo}/marcas/${marcaCod}/modelos/${e.target.value}/anos`);
+    const a = acharAno(anos, v.anoModelo, v.combustivel);
+    if(!a){ resStatus('Essa versão não tem ano-modelo '+v.anoModelo+' na FIPE.', 'err'); $('fipeBox').hidden=true; $('avalBox').hidden=true; return; }
+    const p = await precoParallelum(tipo, marcaCod, e.target.value, a.codigo);
+    const nome = e.target.selectedOptions[0].textContent;
+    resStatus(''); mostrarPreco(p, placa, {...v, versao: nome.replace(new RegExp('^'+v.modelo+'\\s*','i'),'')});
+    $('matchBox').querySelector('strong').textContent = nome;
+  }catch(err){ resStatus('Erro ao buscar o valor ('+err.message+').','err'); }
+});
+$('chips').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-pc]'); if(!b || !ultimo) return;
+  const fipe = parseMoney(ultimo.p.valor);
+  $('oferta').value = (Math.round(fipe*b.dataset.pc/100/500)*500).toLocaleString('pt-BR');
+  atualizarOfertaInfo();
+});
+$('oferta').addEventListener('input', atualizarOfertaInfo);
+$('cadVenda').addEventListener('click', ()=>{ if(ultimo) abrirForm('venda', rascunhoVenda()); });
+$('cadMesmo').addEventListener('click', ()=>{
+  const v = veicTemp || {};
+  abrirForm('venda', { status:'Avaliado', placa: limparPlaca($('placa').value), marca: v.marca||'', modelo: v.modelo||'', versao: v.versao||'',
+    anoFab: v.anoFabricacao||'', anoMod: v.anoModelo||'', comb: v.combustivel||'', cor: v.cor||'' }, true);
+});
+
+/* ======================== CONSULTA MANUAL ======================== */
+function encher(sel, itens, rotulo){
+  sel.textContent='';
+  const o0=document.createElement('option'); o0.value=''; o0.textContent=rotulo; sel.append(o0);
+  itens.forEach(i=>{ const o=document.createElement('option'); o.value=i.codigo; o.textContent=i.nome; sel.append(o); });
+  sel.disabled=false;
+}
+async function carregarMarcas(){
+  const t=$('mTipo').value; ['mModelo','mAno'].forEach(id=>{$(id).disabled=true;$(id).textContent='';});
+  $('mMarca').disabled=true;
+  try{ encher($('mMarca'), await getCached(`${CONFIG.fipeBase}/${t}/marcas`), 'Escolha a marca'); }
+  catch(e){ $('mMarca').innerHTML='<option>Erro ao carregar</option>'; }
+}
+let marcasCarregadas=false;
+function abrirManual(){ $('manual').open = true; if(!marcasCarregadas){ marcasCarregadas=true; carregarMarcas(); } setTimeout(()=>$('manual').scrollIntoView({behavior:'smooth', block:'start'}), 100); }
+$('manual').addEventListener('toggle', ()=>{ if($('manual').open && !marcasCarregadas){ marcasCarregadas=true; carregarMarcas(); } });
+$('mTipo').addEventListener('change', carregarMarcas);
+$('mMarca').addEventListener('change', async ()=>{
+  const t=$('mTipo').value, m=$('mMarca').value; $('mAno').disabled=true; $('mAno').textContent='';
+  if(!m) return;
+  try{ const j = await getCached(`${CONFIG.fipeBase}/${t}/marcas/${m}/modelos`); encher($('mModelo'), j.modelos, 'Escolha o modelo'); }
+  catch(e){ $('mModelo').innerHTML='<option>Erro ao carregar</option>'; }
+});
+$('mModelo').addEventListener('change', async ()=>{
+  const t=$('mTipo').value, m=$('mMarca').value, mo=$('mModelo').value;
+  if(!mo) return;
+  try{ const anos = await getCached(`${CONFIG.fipeBase}/${t}/marcas/${m}/modelos/${mo}/anos`);
+    encher($('mAno'), anos.map(a=>({...a, nome: a.nome.replace(/^32000/,'Zero km')})), 'Escolha o ano'); }
+  catch(e){ $('mAno').innerHTML='<option>Erro ao carregar</option>'; }
+});
+$('mAno').addEventListener('change', async ()=>{
+  const t=$('mTipo').value, m=$('mMarca').value, mo=$('mModelo').value, a=$('mAno').value;
+  if(!a) return;
+  $('resCard').hidden=false; limparResultado(); resStatus('Buscando valor…');
+  try{
+    const p = await precoParallelum(t, m, mo, a);
+    const nomeMod = $('mModelo').selectedOptions[0].textContent;
+    const v = { marca:p.marca, modelo:nomeMod.split(' ')[0], versao:nomeMod.split(' ').slice(1).join(' '), anoFabricacao:'', anoModelo:p.ano===32000?'':p.ano, combustivel:p.combustivel, tipo:t };
+    const pl = limparPlaca($('placa').value);
+    mostrarVeiculo(v); resStatus(placaValida(pl) ? 'Placa '+fmtPlaca(pl)+' + carro escolhido na FIPE.' : '', 'ok'); mostrarPreco(p, placaValida(pl) ? pl : '', v);
+    $('resCard').scrollIntoView({behavior:'smooth', block:'start'});
+  }catch(e){ resStatus('Erro ao buscar o valor ('+e.message+').','err'); }
+});
+
+/* ======================== FORMULÁRIO (cadastro / edição) ======================== */
+const CAMPOS = {
+  venda: [
+    ['nome','Nome do cliente','text',1,'full'],['tel','Telefone / WhatsApp','tel',1,'full'],
+    ['placa','Placa','plate',0,'full'],
+    ['marca','Marca'],['modelo','Modelo'],['versao','Versão','text',0,'full'],
+    ['anoFab','Ano fab.','year'],['anoMod','Ano modelo','year'],
+    ['comb','Combustível'],['cor','Cor'],['km','Km','int'],['fipeValor','Valor FIPE','money'],
+    ['pedido','Cliente pede','money'],['oferta','Minha oferta','money'],
+    ['status','Status','select',0,'full',ST_V],
+    ['obs','Observações (estado, revisões, sinistro…)','area',0,'full']
+  ],
+  compra: [
+    ['nome','Nome do cliente','text',1,'full'],['tel','Telefone / WhatsApp','tel',1,'full'],
+    ['marca','Marca desejada'],['modelo','Modelo desejado'],
+    ['anoMin','Ano a partir de','year'],['anoMax','Ano até','year'],
+    ['precoMax','Paga até','money'],['status','Status','select',0,'',ST_C],
+    ['obs','Observações (cor, câmbio, troca, financiamento…)','area',0,'full']
+  ]
+};
+let editando = null;
+function abrirForm(tipo, dados){
+  editando = { tipo, id: dados && dados.id, base: dados||{} };
+  $('dlgTit').textContent = dados && dados.id ? 'Editar cliente' : (tipo==='venda' ? 'Cliente quer vender' : 'Cliente procurando carro');
+  $('dlgErr').textContent='';
+  $('dlgCampos').innerHTML = CAMPOS[tipo].map(([k,label,t='text',req,cls='',opts])=>{
+    let val = (dados||{})[k]; if(val==null) val='';
+    if(t==='money') val = val ? Number(val).toLocaleString('pt-BR') : '';
+    if(t==='tel') val = fmtTel(val);
+    if(t==='plate') val = fmtPlaca(val);
+    const id='f_'+k, rq = req?' required':'', star = req?' *':'';
+    let ctl;
+    if(t==='select') ctl = `<select id="${id}">${opts.map(o=>`<option${o===val?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+    else if(t==='area') ctl = `<textarea id="${id}">${esc(val)}</textarea>`;
+    else if(t==='plate') return `<div class="field full"><label for="${id}">${esc(label)}</label>
+      <div class="pfield"><input class="in" id="${id}" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="ABC1D23" value="${esc(val)}">
+      <label class="btn btn-ghost btn-sm" for="f_foto">Foto</label><button type="button" class="btn-ghost btn-sm" id="f_buscar">Buscar</button></div>
+      <input type="file" id="f_foto" accept="image/*" capture="environment" hidden>
+      <span class="status" id="f_placaSt" role="status">${dados && dados.id ? '' : 'Digite a placa ou tire uma foto: o carro e a FIPE são preenchidos sozinhos.'}</span></div>`;
+    else { const im = {tel:'tel',money:'numeric',int:'numeric',year:'numeric'}[t]||'text';
+      ctl = `<input class="in" id="${id}" inputmode="${im}" ${t==='tel'?'type="tel" autocomplete="tel"':'autocomplete="off"'} value="${esc(val)}"${rq}${t==='year'?' maxlength="4"':''}${t==='plate'?' maxlength="8" style="text-transform:uppercase"':''}>`; }
+    return `<label class="field ${cls}">${esc(label)}${star}${ctl}</label>`;
+  }).join('');
+  const tel = $('f_tel'); tel.addEventListener('input', ()=>{ tel.value = fmtTel(tel.value); });
+  $('dlgExcluir').hidden = !(dados && dados.id);
+  if(tipo==='venda'){
+    const pl = $('f_placa'); let ultimaBusca = limparPlaca(pl.value);
+    pl.addEventListener('input', ()=>{ const v = limparPlaca(pl.value); pl.value = v;
+      if(placaValida(v) && v!==ultimaBusca){ ultimaBusca = v; buscarNoForm(v, false); } });
+    $('f_buscar').addEventListener('click', ()=>{ const v = limparPlaca(pl.value);
+      if(!placaValida(v)){ setPlSt('Placa incompleta. Ex.: ABC1D23 ou ABC1234.', 'err'); return; } ultimaBusca = v; buscarNoForm(v, true); });
+    $('f_foto').addEventListener('change', async e=>{
+      const f = e.target.files[0]; e.target.value=''; if(!f) return;
+      if(typeof Tesseract==='undefined'){ setPlSt('Leitura automática indisponível. Digite a placa.', 'err'); return; }
+      setPlSt('Lendo a placa da foto…');
+      try{
+        const img = new Image(); img.src = URL.createObjectURL(f); await img.decode();
+        const p = await ocrDaImagem(img);
+        if(!p){ setPlSt('Não consegui ler a placa. Tente mais de perto, ou digite.', 'err'); return; }
+        pl.value = p; ultimaBusca = p; buscarNoForm(p, false);
+      }catch(err){ setPlSt('Erro na leitura ('+err.message+'). Digite a placa.', 'err'); }
+    });
+  }
+  $('dlg').showModal();
+  setTimeout(()=>$('f_nome').focus(), 50);
+}
+function setPlSt(msg, cls=''){ const s=$('f_placaSt'); if(s){ s.textContent=msg; s.className='status '+cls; } }
+// Busca o carro pela placa e a FIPE dentro do cadastro. forcar=false só preenche campos vazios.
+async function buscarNoForm(placa, forcar){
+  const meu = editando;
+  const outro = vendas().find(l=>l.placa===placa && l.id!==meu.id);
+  setPlSt('Buscando o carro da placa '+fmtPlaca(placa)+'…');
+  const por = (k, val) => { const el=$('f_'+k); if(el && val!=='' && val!=null && (forcar || !el.value.trim())) el.value = val; };
+  let v;
+  try{ v = await consultarPlaca(placa); }
+  catch(e){ if(editando!==meu) return;
+    setPlSt(e.semProvedor ? 'Placa anotada. Preencha o carro à mão (consulta automática pela placa ainda não ligada).' : e.naoAchou ? 'Placa não encontrada. Preencha o carro à mão.' : 'Não achei essa placa no provedor ('+e.message+'). Preencha à mão.', 'err'); return; }
+  if(editando!==meu) return;
+  por('marca', v.marca); por('modelo', v.modelo); por('versao', v.versao); por('anoFab', v.anoFabricacao);
+  por('anoMod', v.anoModelo); por('comb', v.combustivel); por('cor', v.cor);
+  const nome = [v.marca, v.modelo, v.anoModelo].filter(Boolean).join(' ');
+  setPlSt(nome+' encontrado. Buscando FIPE…');
+  try{
+    const { p } = await fipeDoVeiculo(v);
+    if(editando!==meu) return;
+    por('fipeValor', parseMoney(p.valor).toLocaleString('pt-BR'));
+    if(forcar || !meu.base.fipeCod){ meu.base = {...meu.base, fipeCod: p.codigoFipe||'', fipeMes: (p.mes||'').trim()}; }
+    setPlSt(`${nome} · FIPE ${fmtR(parseMoney(p.valor))}`+(outro?` · Atenção: já cadastrada para ${outro.nome}.`:''), outro?'err':'ok');
+  }catch(e){ if(editando===meu) setPlSt(nome+' encontrado, mas sem FIPE: '+e.message+' Preencha o valor à mão.', 'err'); }
+}
+$('dlgCancel').addEventListener('click', ()=>$('dlg').close());
+$('dlgExcluir').addEventListener('click', async ()=>{
+  const l = DB.leads.find(x=>x.id===editando.id); if(!l) return;
+  if(!confirm(`Excluir ${l.nome}? Essa ação não pode ser desfeita.`)) return;
+  try{ await excluir(l.id); $('dlg').close(); toast('Cadastro excluído.'); }
+  catch(err){ $('dlgErr').textContent = 'Não consegui excluir ('+err.message+').'; }
+});
+$('dlgForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const {tipo, id, base} = editando, out = {...base, tipo};
+  for(const [k,,t='text'] of CAMPOS[tipo]){
+    const raw = $('f_'+k).value.trim();
+    out[k] = t==='money' ? parseMoney(raw) : (t==='int'||t==='year') ? (Number(raw.replace(/\D/g,''))||'') : t==='tel' ? raw.replace(/\D/g,'') : t==='plate' ? limparPlaca(raw) : raw;
+  }
+  if(!out.nome){ $('dlgErr').textContent='Informe o nome do cliente.'; $('f_nome').focus(); return; }
+  if(out.tel.length<10){ $('dlgErr').textContent='Informe o telefone com DDD.'; $('f_tel').focus(); return; }
+  if(tipo==='compra' && !out.marca && !out.modelo){ $('dlgErr').textContent='Informe pelo menos a marca ou o modelo desejado, para o cruzamento funcionar.'; return; }
+  if(id) out.id = id;
+  const btn = $('dlgForm').querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Salvando…';
+  let salvo;
+  try{ salvo = await salvar(out); }
+  catch(err){ $('dlgErr').textContent = 'Não consegui salvar ('+(err.message||err)+'). Confira a internet e tente de novo.'; return; }
+  finally{ btn.disabled = false; btn.textContent = 'Salvar'; }
+  $('dlg').close();
+  const ms = tipo==='venda' ? matchesDaVenda(salvo) : matchesDaCompra(salvo);
+  if(!id){ irPara(tipo==='venda'?'vendas':'compras'); if(ms.length) toast(`${ms.length} cruzamento${ms.length>1?'s':''} encontrado${ms.length>1?'s':''}! Veja em Cruzamentos.`); }
+  if(tipo==='venda' && !id){ limparResultado(); $('resCard').hidden=true; setPlaca(''); $('previewBox').hidden=true; $('ocrStatus').textContent=''; }
+});
+function toast(msg){ const t=document.createElement('div'); t.setAttribute('role','status'); t.textContent=msg;
+  t.style.cssText='position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;max-width:90vw';
+  document.body.append(t); setTimeout(()=>t.remove(), 3500); }
+
+/* ======================== LISTAS ======================== */
+const badgeCls = s => /Comprei|Atendido/.test(s)?'b-ok':/Negociando|Procurando/.test(s)?'b-warn':'';
+const dataBR = iso => iso ? new Date(iso).toLocaleDateString('pt-BR') : '';
+const filtra = (lista, q, st) => { const n = norm(q).trim();
+  return lista.filter(l => (!st || l.status===st) && (!n || norm([l.nome,l.tel,l.placa,l.marca,l.modelo,l.versao,l.obs].join(' ')).includes(n) || (n.replace(/\D/g,'') && String(l.tel).includes(n.replace(/\D/g,''))))); };
+function cardVenda(v, extra=''){
+  const ms = vendaAtiva(v) ? matchesDaVenda(v).length : 0;
+  const pc = v.fipeValor && v.oferta ? ` (${Math.round(v.oferta/v.fipeValor*100)}%)` : '';
+  return `<li class="lead">
+    <div class="top">${v.placa?`<span class="pl">${esc(fmtPlaca(v.placa))}</span>`:''}<span class="car">${esc(carroTxt(v))}${v.anoMod?' · '+esc(v.anoMod):''}</span><span class="badge ${badgeCls(v.status)}">${esc(v.status)}</span></div>
+    <div class="who">${esc(v.nome)} · ${esc(fmtTel(v.tel))}</div>
+    <div class="nums">FIPE <b>${esc(fmtR(v.fipeValor))}</b> · Oferta <b>${esc(fmtR(v.oferta))}${esc(pc)}</b> · Pede <b>${esc(fmtR(v.pedido))}</b>${v.km?` · <b>${esc(Number(v.km).toLocaleString('pt-BR'))} km</b>`:''}${v.cor?' · '+esc(v.cor):''}</div>
+    ${v.obs?`<div class="nums">${esc(v.obs)}</div>`:''}
+    ${ms?`<div class="hit">${ms} cliente${ms>1?'s procuram':' procura'} esse carro</div>`:''}
+    ${extra || `<div class="acts"><a class="btn btn-wa btn-sm" href="${esc(waLink(v.tel, msgVendedor(v)))}" target="_blank" rel="noopener">WhatsApp</a>
+      <button class="btn-ghost btn-sm" data-act="ed" data-id="${esc(v.id)}">Editar</button><button class="btn-ghost btn-sm" data-act="del" data-id="${esc(v.id)}">Excluir</button>
+      <span class="nums" style="align-self:center">desde ${esc(dataBR(v.criado))}</span></div>`}
+  </li>`;
+}
+function descCompra(c){
+  const anos = c.anoMin||c.anoMax ? ` · ${c.anoMin||'…'} a ${c.anoMax||'…'}` : '';
+  return `${[c.marca,c.modelo].filter(Boolean).join(' ')}${anos}${c.precoMax?' · até '+fmtR(c.precoMax):''}`;
+}
+function cardCompra(c){
+  const ms = compraAtiva(c) ? matchesDaCompra(c).length : 0;
+  return `<li class="lead">
+    <div class="top"><span class="car">${esc(descCompra(c))}</span><span class="badge ${badgeCls(c.status)}">${esc(c.status)}</span></div>
+    <div class="who">${esc(c.nome)} · ${esc(fmtTel(c.tel))}</div>
+    ${c.obs?`<div class="nums">${esc(c.obs)}</div>`:''}
+    ${ms?`<div class="hit">${ms} carro${ms>1?'s combinam':' combina'} · veja em Cruzamentos</div>`:''}
+    <div class="acts"><a class="btn btn-wa btn-sm" href="${esc(waLink(c.tel, `Olá ${c.nome.split(' ')[0]}, tudo bem? Aqui é da ${CONFIG.nomeLoja}.`))}" target="_blank" rel="noopener">WhatsApp</a>
+      <button class="btn-ghost btn-sm" data-act="ed" data-id="${esc(c.id)}">Editar</button><button class="btn-ghost btn-sm" data-act="del" data-id="${esc(c.id)}">Excluir</button>
+      <span class="nums" style="align-self:center">desde ${esc(dataBR(c.criado))}</span></div>
+  </li>`;
+}
+function renderVendas(){
+  const l = filtra(vendas(), $('qV').value, $('fV').value);
+  $('listaV').innerHTML = l.length ? l.map(v=>cardVenda(v)).join('') : `<li class="empty">${vendas().length?'Nenhum cliente com esse filtro.':'Nenhum cliente cadastrado ainda. Avalie um carro na aba Avaliar e toque em “Cadastrar cliente”.'}</li>`;
+}
+function renderCompras(){
+  const l = filtra(compras(), $('qC').value, $('fC').value);
+  $('listaC').innerHTML = l.length ? l.map(cardCompra).join('') : `<li class="empty">${compras().length?'Nenhuma procura com esse filtro.':'Quando um cliente pedir um carro que não está na loja, cadastre aqui. O app avisa quando aparecer alguém vendendo um carro assim.'}</li>`;
+}
+function renderCruz(){
+  const grupos = compras().filter(compraAtiva).map(c=>({c, ms: matchesDaCompra(c)})).filter(g=>g.ms.length);
+  $('listaX').innerHTML = grupos.length ? grupos.map(({c,ms})=>`<li class="lead cruz">
+      <div class="top"><span class="car">${esc(c.nome)} procura ${esc(descCompra(c))}</span></div>
+      <div class="acts"><a class="btn btn-wa btn-sm" href="${esc(waLink(c.tel, msgComprador(c, ms[0])))}" target="_blank" rel="noopener">Avisar ${esc(c.nome.split(' ')[0])}</a><span class="nums" style="align-self:center">${esc(fmtTel(c.tel))}</span></div>
+      ${ms.map(v=>`<div class="sub">
+        <div class="top">${v.placa?`<span class="pl">${esc(fmtPlaca(v.placa))}</span>`:''}<span class="car">${esc(carroTxt(v))}${v.anoMod?' · '+esc(v.anoMod):''}</span><span class="badge ${badgeCls(v.status)}">${esc(v.status)}</span></div>
+        <div class="nums">${/Comprei/.test(v.status)?'<b>Já está no estoque.</b> ':`Dono: <b>${esc(v.nome)}</b> · ${esc(fmtTel(v.tel))} · `}FIPE <b>${esc(fmtR(v.fipeValor))}</b> · ofertei <b>${esc(fmtR(v.oferta))}</b> · pede <b>${esc(fmtR(v.pedido))}</b></div>
+        <div class="acts">${/Comprei/.test(v.status)?'':`<a class="btn btn-wa btn-sm" href="${esc(waLink(v.tel, msgVendedor(v)))}" target="_blank" rel="noopener">Falar com ${esc(v.nome.split(' ')[0])}</a>`}
+          <a class="btn btn-ghost btn-sm" href="${esc(waLink(c.tel, msgComprador(c, v)))}" target="_blank" rel="noopener">Oferecer a ${esc(c.nome.split(' ')[0])}</a></div>
+      </div>`).join('')}
+    </li>`).join('') : `<li class="empty">Nenhum cruzamento agora. Quando um carro avaliado combinar com o que algum cliente procura (marca, modelo, ano e preço), ele aparece aqui com os dois contatos.</li>`;
+  return grupos.length;
+}
+function badge(id, n){ $(id).hidden = !n; $(id).textContent = n>99?'99+':n; }
+function renderTudo(){
+  renderVendas(); renderCompras(); const nx = renderCruz();
+  badge('nX', nx);
+}
+[['fV',ST_V],['fC',ST_C]].forEach(([id,ops])=>{ $(id).innerHTML = '<option value="">Todos os status</option>'+ops.map(o=>`<option>${esc(o)}</option>`).join(''); });
+['qV','fV'].forEach(id=>$(id).addEventListener('input', renderVendas));
+['qC','fC'].forEach(id=>$(id).addEventListener('input', renderCompras));
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const l = DB.leads.find(x=>x.id===b.dataset.id); if(!l) return;
+  if(b.dataset.act==='ed') abrirForm(l.tipo, l);
+  if(b.dataset.act==='del' && confirm(`Excluir ${l.nome}? Essa ação não pode ser desfeita.`)){
+    excluir(l.id).catch(err=>toast('Não consegui excluir ('+err.message+').'));
+  }
+});
+$('novaCompra').addEventListener('click', ()=>abrirForm('compra', {status:'Procurando'}));
+$('novaVenda').addEventListener('click', ()=>abrirForm('venda', {status:'Avaliado'}));
+
+/* ======================== BACKUP ======================== */
+function baixar(nome, conteudo, tipo){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([conteudo], {type:tipo})); a.download = nome;
+  document.body.append(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+const hoje = () => new Date().toISOString().slice(0,10);
+$('expJson').addEventListener('click', ()=>{ baixar(`crm-loja-${hoje()}.json`, JSON.stringify(DB,null,1), 'application/json'); $('bkStatus').textContent=`Backup com ${DB.leads.length} cadastros baixado.`; });
+$('expCsv').addEventListener('click', ()=>{
+  const cols = [['tipo','Tipo'],['status','Status'],['nome','Nome'],['tel','Telefone'],['placa','Placa'],['marca','Marca'],['modelo','Modelo'],['versao','Versão'],['anoFab','Ano fab.'],['anoMod','Ano mod.'],['comb','Combustível'],['cor','Cor'],['km','Km'],['fipeValor','FIPE'],['fipeCod','Código FIPE'],['fipeMes','Mês FIPE'],['oferta','Oferta'],['pedido','Cliente pede'],['anoMin','Ano mín.'],['anoMax','Ano máx.'],['precoMax','Paga até'],['obs','Observações'],['criado','Cadastro']];
+  const cel = v => { let s = String(v??''); if(/^[=+\-@]/.test(s)) s="'"+s; return /[;"\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; };
+  const linhas = [cols.map(c=>c[1]).join(';'), ...DB.leads.map(l=>cols.map(([k])=>cel(k==='tipo'?(l.tipo==='venda'?'Quer vender':'Procurando'):k==='criado'?dataBR(l.criado):l[k])).join(';'))];
+  baixar(`crm-loja-${hoje()}.csv`, '﻿'+linhas.join('\r\n'), 'text/csv;charset=utf-8');
+  $('bkStatus').textContent='Planilha exportada (abre no Excel e no Google Planilhas).';
+});
+$('impJson').addEventListener('change', async e=>{
+  const f = e.target.files[0]; e.target.value=''; if(!f) return;
+  try{
+    const j = JSON.parse(await f.text());
+    if(!j || !Array.isArray(j.leads)) throw new Error('arquivo não é um backup deste app');
+    $('bkStatus').textContent = 'Restaurando…';
+    const n = await importar(j.leads);
+    $('bkStatus').textContent=`${n} cadastro${n!==1?'s':''} restaurado${n!==1?'s':''} (os que já existiam foram mantidos).`;
+  }catch(err){ $('bkStatus').textContent='Não consegui restaurar: '+err.message+'.'; }
+});
+
+/* ======================== NAVEGAÇÃO ======================== */
+const TITULOS = {
+  avaliar:['Avaliar carro','Fotografe a placa, veja a FIPE, faça sua oferta e cadastre o cliente.'],
+  vendas:['Querem vender','Clientes que trouxeram o carro para avaliar.'],
+  compras:['Procurando carro','Clientes que querem um carro que você ainda não tem.'],
+  cruz:['Cruzamentos','Quem procura × quem tem o carro. Um toque abre o WhatsApp.']
+};
+function irPara(v){
+  document.querySelectorAll('.view').forEach(s=>s.hidden = s.id!=='v-'+v);
+  document.querySelector('nav.tabs').hidden = v==='login';
+  document.querySelectorAll('nav.tabs button').forEach(b=>{ if(b.dataset.v===v) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+  $('titulo').textContent = TITULOS[v][0]; $('subtitulo').textContent = TITULOS[v][1];
+  $('modo').hidden = v!=='avaliar';
+  if(v!=='login'){ try{ history.replaceState(null,'','#'+v); }catch(_){} }
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click', ()=>irPara(b.dataset.v)));
+
+/* ======================== INICIALIZAÇÃO ======================== */
+['foto','fotoArq'].forEach(id=>$(id).addEventListener('change', e=>{ const f=e.target.files[0]; if(f) lerPlacaDaFoto(f); e.target.value=''; }));
+$('digitar').addEventListener('click', ()=>{ $('placa').focus(); $('placa').select(); });
+$('placa').addEventListener('input', e=>{ e.target.value = limparPlaca(e.target.value); atualizarBotao(); });
+$('placa').addEventListener('keydown', e=>{ if(e.key==='Enter' && !$('consultar').disabled) consultar(); });
+$('consultar').addEventListener('click', consultar);
+const placaAuto = () => !!(CONFIG.provedor.url || CONFIG.placaViaSupabase);
+if(!placaAuto()) $('demoList').textContent = 'Consulta automática pela placa ainda não ligada: depois de digitar a placa você escolhe marca, modelo e ano na FIPE.';
+TITULOS.login = ['Placa FIPE', 'Avaliação de carros e CRM da loja.'];
+const hashInicial = location.hash.slice(1);
+const abrirApp = () => irPara(TITULOS[hashInicial] && hashInicial!=='login' ? hashInicial : 'avaliar');
+
+/* ---------- Conta e login (modo nuvem) ---------- */
+let modoNovaSenha = false, assinado = false;
+function mostrarLogin(novaSenha=false){
+  modoNovaSenha = novaSenha;
+  $('loginCampos').hidden = novaSenha; $('novaSenhaField').hidden = !novaSenha;
+  $('loginTit').textContent = novaSenha ? 'Crie sua nova senha' : 'Entre com o e-mail e a senha que o Fred cadastrou';
+  $('loginBtn').textContent = novaSenha ? 'Salvar nova senha' : 'Entrar';
+  $('loginStatus').textContent = '';
+  irPara('login'); $('modo').hidden = true;
+}
+async function entrou(session){
+  usuario = session.user.email || '';
+  $('modo').textContent = 'Banco online · '+usuario+(placaAuto()?' · placa automática':'');
+  $('contaCard').hidden = false;
+  $('contaInfo').textContent = 'Conectado como '+usuario+'. Os cadastros ficam no banco online e aparecem em todos os aparelhos da loja.';
+  $('bkInfo').textContent = 'Os cadastros já estão no banco online. A planilha e o backup servem como cópia extra.';
+  abrirApp();
+  if(!assinado){ assinado = true; assinarMudancas(); }
+  try{ await carregar(); }catch(e){ toast('Sem conexão com o banco ('+e.message+'). Mostrando a última cópia.'); }
+  const antigos = lerLocal(KEY);
+  if(antigos && antigos.leads.length){ $('migrarBtn').hidden = false; $('migrarBtn').textContent = `Enviar ${antigos.leads.length} cadastro${antigos.leads.length>1?'s':''} deste aparelho para o banco`; }
+}
+$('loginForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const st = $('loginStatus'); st.className = 'status'; $('loginBtn').disabled = true;
+  try{
+    if(modoNovaSenha){
+      const s = $('lNova').value; if(s.length<8) throw new Error('A senha precisa ter pelo menos 8 caracteres.');
+      const { error } = await sb.auth.updateUser({ password: s }); if(error) throw error;
+      const { data } = await sb.auth.getSession(); toast('Senha alterada.'); if(data.session) await entrou(data.session);
+    } else {
+      st.textContent = 'Entrando…';
+      const { data, error } = await sb.auth.signInWithPassword({ email: $('lEmail').value.trim(), password: $('lSenha').value });
+      if(error) throw new Error(/invalid/i.test(error.message) ? 'E-mail ou senha incorretos.' : error.message);
+      $('lSenha').value = ''; await entrou(data.session);
+    }
+  }catch(err){ st.textContent = err.message; st.className = 'status err'; }
+  finally{ $('loginBtn').disabled = false; }
+});
+$('sairBtn').addEventListener('click', async ()=>{
+  await sb.auth.signOut(); usuario = ''; DB = { leads: [] };
+  try{ localStorage.removeItem(KEY_CACHE); }catch(_){}
+  renderTudo(); mostrarLogin();
+});
+$('trocarSenha').addEventListener('click', ()=>mostrarLogin(true));
+$('migrarBtn').addEventListener('click', async ()=>{
+  const antigos = lerLocal(KEY); if(!antigos) return;
+  $('migrarBtn').disabled = true; $('contaStatus').textContent = 'Enviando…';
+  try{
+    const n = await importar(antigos.leads);
+    escreverLocal(KEY+'.migrado', antigos); localStorage.removeItem(KEY);
+    $('migrarBtn').hidden = true; $('contaStatus').textContent = `${n} cadastro${n!==1?'s':''} enviado${n!==1?'s':''} para o banco.`;
+  }catch(err){ $('contaStatus').textContent = 'Não consegui enviar ('+err.message+').'; $('migrarBtn').disabled = false; }
+});
+
+(async ()=>{
+  if(!NUVEM){ $('modo').textContent = 'Cadastros salvos só neste aparelho'+(placaAuto()?' · placa automática':''); await carregar(); abrirApp(); return; }
+  if(!sb){ irPara('login'); $('loginStatus').textContent = 'Não consegui carregar a conexão com o banco. Confira a internet e recarregue a página.'; $('loginStatus').className='status err'; $('loginBtn').disabled = true; return; }
+  sb.auth.onAuthStateChange((ev)=>{ if(ev==='PASSWORD_RECOVERY') mostrarLogin(true); });
+  const { data } = await sb.auth.getSession();
+  if(data.session && !/type=recovery/.test(location.hash)) await entrou(data.session); else if(!data.session) mostrarLogin();
+})();
+}
+</script>
+</body>
+</html>
