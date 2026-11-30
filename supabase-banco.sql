@@ -30,6 +30,7 @@ create table if not exists public.leads (
   ano_max     integer,
   preco_max   integer,
   obs         text,
+  descartados text[] not null default '{}',  -- carros que o cliente que procura não quis
   criado_por  text,
   criado      timestamptz not null default now(),
   atualizado  timestamptz not null default now()
@@ -58,3 +59,13 @@ create policy "equipe apaga" on public.leads for delete to authenticated using (
 do $$ begin
   alter publication supabase_realtime add table public.leads;
 exception when duplicate_object then null; end $$;
+
+-- Atualização (30/11/2026): coluna para o botão "Sem interesse" dos cruzamentos.
+alter table public.leads add column if not exists descartados text[] not null default '{}';
+
+-- Atualização (30/11/2026): registro de venda (botão "Vendeu" e tela Resultados).
+alter table public.leads
+  add column if not exists vendido_para text,      -- id do cliente que comprou
+  add column if not exists valor_venda  integer,   -- por quanto a loja vendeu, em reais
+  add column if not exists valor_compra integer,   -- quanto a loja pagou ao dono, em reais
+  add column if not exists data_venda   date;

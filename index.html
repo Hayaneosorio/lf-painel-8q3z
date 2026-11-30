@@ -117,13 +117,36 @@ details[open] summary{margin-bottom:12px}
 .lead .acts>*{flex:0 1 auto}
 .lead .hit,.cruz .hit{font-size:13px;color:var(--ok);font-weight:600}
 .cruz .quase{font-size:13px;color:var(--warn);font-weight:600}
+.cruz details>summary{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;cursor:pointer;min-height:44px;padding-right:22px;position:relative}
+.cruz details>summary::-webkit-details-marker{display:none}
+.cruz details>summary::after{content:"";position:absolute;right:4px;top:50%;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-70%) rotate(45deg);transition:transform .15s}
+.cruz details[open]>summary::after{transform:translateY(-30%) rotate(-135deg)}
+.cruz summary .car{font-weight:600}
+.cruz summary .desc{color:var(--muted);font-size:13px;flex:1 1 auto}
+.chips-x{display:flex;gap:6px}
+.chip{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)} .chip.quase{background:var(--warn-soft);color:var(--warn)}
+.cruz .corpo{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.cruz .sem{color:var(--err)}
+.mes{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mes strong{font:700 24px var(--f-plate);text-transform:uppercase}
+.mes button{min-width:46px;font-size:20px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.kpi .l{font-size:12px;color:var(--muted);font-weight:600}
+.kpi .v{font:700 clamp(24px,7vw,30px)/1.1 var(--f-plate);font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi .d{font-size:12px;color:var(--muted)}
+.kpi.dest{background:var(--blue-soft);border-color:transparent}
+.kpis-sec .kpi .v{font-size:22px}
+.lucro-pos{color:var(--ok)} .lucro-neg{color:var(--err)}
+.link-x{background:none;border:0;padding:4px 0;min-height:0;color:var(--muted);font:500 13px var(--f-body);text-decoration:underline;align-self:flex-start;cursor:pointer}
 .empty{color:var(--muted);text-align:center;padding:24px 8px;font-size:14px}
 .cruz{display:flex;flex-direction:column;gap:8px}
 .cruz .sub{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px}
 
 /* Navegação inferior */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--surface);border-top:1px solid var(--line);
-  display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
+  display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav.tabs button{background:none;border:0;border-radius:0;flex-direction:column;gap:2px;min-height:62px;padding:6px 2px;color:var(--muted);font-size:12px;position:relative}
 nav.tabs button[aria-current="page"]{color:var(--blue)}
 nav.tabs button[aria-current="page"]::before{content:"";position:absolute;top:0;left:25%;right:25%;height:3px;background:var(--blue);border-radius:0 0 3px 3px}
@@ -267,6 +290,16 @@ footer{font-size:12px;color:var(--muted);text-align:center}
     </div>
   </main>
 
+  <!-- ======================= RESULTADOS ======================= -->
+  <main id="v-painel" class="view" hidden>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="mes"><button class="btn-ghost btn-sm" id="mesAnt" aria-label="Mês anterior">‹</button><strong id="mesNome"></strong><button class="btn-ghost btn-sm" id="mesProx" aria-label="Próximo mês">›</button></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="kpis kpis-sec" id="kpis2"></div>
+      <section class="card"><h2>Vendas do mês</h2><ul class="leads" id="listaVendidos"></ul></section>
+    </div>
+  </main>
+
   <!-- ======================= CRUZAMENTOS ======================= -->
   <main id="v-cruz" class="view" hidden>
     <div style="display:flex;flex-direction:column;gap:12px">
@@ -303,7 +336,25 @@ footer{font-size:12px;color:var(--muted);text-align:center}
   <button data-v="vendas"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 16l1.5-5h11l1.5 5M4 16h16v3H4zM7 19v2M17 19v2"/></svg>Querem vender<span class="n" id="nV" hidden></span></button>
   <button data-v="compras"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>Procurando<span class="n" id="nC" hidden></span></button>
   <button data-v="cruz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h11l-3-3M20 17H9l3 3"/></svg>Cruzamentos<span class="n" id="nX" hidden></span></button>
+  <button data-v="painel"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Resultados</button>
 </nav>
+<dialog id="dlgVenda" aria-labelledby="dvTit">
+  <form id="dvForm" novalidate>
+    <h3 id="dvTit">Registrar venda</h3>
+    <p class="status" id="dvInfo" style="margin:0"></p>
+    <div class="grid2">
+      <label class="field">Vendido por (R$) *<input class="in" id="dvValor" inputmode="numeric" autocomplete="off"></label>
+      <label class="field">Loja pagou ao dono (R$)<input class="in" id="dvCusto" inputmode="numeric" autocomplete="off"></label>
+      <label class="field full">Data da venda<input class="in" type="date" id="dvData"></label>
+    </div>
+    <div class="status" id="dvLucro"></div>
+    <div class="status err" id="dvErr"></div>
+    <div class="sticky-acts">
+      <button type="button" class="btn-ghost" id="dvCancel">Cancelar</button>
+      <button type="submit" class="btn-primary">Registrar venda</button>
+    </div>
+  </form>
+</dialog>
 
 <dialog id="dlg" aria-labelledby="dlgTit">
   <form id="dlgForm" novalidate>
@@ -377,10 +428,10 @@ let DB = { leads: [] };
 const NUVEM = !!(CONFIG.supabase.url && CONFIG.supabase.chave);
 const sb = NUVEM && window.supabase ? window.supabase.createClient(CONFIG.supabase.url, CONFIG.supabase.chave) : null;
 let usuario = '';
-const CAMPOS_DB = ['tipo','status','nome','tel','placa','marca','modelo','versao','anoFab','anoMod','comb','cor','km','fipeValor','fipeCod','fipeMes','oferta','pedido','anoMin','anoMax','precoMax','obs'];
+const CAMPOS_DB = ['tipo','status','nome','tel','placa','marca','modelo','versao','anoFab','anoMod','comb','cor','km','fipeValor','fipeCod','fipeMes','oferta','pedido','anoMin','anoMax','precoMax','obs','descartados','vendidoPara','valorVenda','valorCompra','dataVenda'];
 const snake = k => k.replace(/[A-Z]/g, m=>'_'+m.toLowerCase());
-const toRow = l => Object.fromEntries(CAMPOS_DB.map(k=>[snake(k), l[k]===''||l[k]==null ? null : l[k]]));
-const fromRow = r => { const o = { id:r.id, criado:r.criado, atualizado:r.atualizado, criadoPor:r.criado_por||'' }; CAMPOS_DB.forEach(k=>o[k]=r[snake(k)]??''); return o; };
+const toRow = l => Object.fromEntries(CAMPOS_DB.map(k=>[snake(k), k==='descartados' ? (Array.isArray(l[k]) ? l[k] : []) : (l[k]===''||l[k]==null ? null : l[k])]));
+const fromRow = r => { const o = { id:r.id, criado:r.criado, atualizado:r.atualizado, criadoPor:r.criado_por||'' }; CAMPOS_DB.forEach(k=>o[k]=r[snake(k)]??''); o.descartados = Array.isArray(r.descartados) ? r.descartados : []; return o; };
 const lerLocal = k => { try{ const j = JSON.parse(localStorage.getItem(k)||'null'); return j && Array.isArray(j.leads) ? j : null; }catch(_){ return null; } };
 const escreverLocal = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(_){ return false; } };
 const novoId = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -459,10 +510,12 @@ function avaliarCombina(c, v){
 const combina = (c, v) => avaliarCombina(c, v).n === 2;
 const vendaAtiva = v => v.status!=='Vendido';
 const compraAtiva = c => c.status==='Procurando';
-const matchesDaCompra = c => vendas().filter(v=>vendaAtiva(v) && combina(c,v));
-const matchesDaVenda = v => compras().filter(c=>compraAtiva(c) && combina(c,v));
+const descartou = (c, v) => Array.isArray(c.descartados) && c.descartados.includes(v.id);
+const matchesDaCompra = c => vendas().filter(v=>vendaAtiva(v) && !descartou(c,v) && combina(c,v));
+const matchesDaVenda = v => compras().filter(c=>compraAtiva(c) && !descartou(c,v) && combina(c,v));
 // Exatos primeiro, depois os parecidos, cada um com o motivo da diferença.
-const cruzamentosDaCompra = c => vendas().filter(vendaAtiva).map(v=>({ v, r: avaliarCombina(c,v) })).filter(x=>x.r.n>0).sort((a,b)=>b.r.n-a.r.n);
+const cruzamentosDaCompra = c => vendas().filter(v=>vendaAtiva(v) && !descartou(c,v)).map(v=>({ v, r: avaliarCombina(c,v) })).filter(x=>x.r.n>0).sort((a,b)=>b.r.n-a.r.n);
+const descartadosDaCompra = c => (Array.isArray(c.descartados)?c.descartados:[]).filter(id=>vendas().some(v=>v.id===id)).length;
 
 const msgVendedor = v => `Olá ${v.nome.split(' ')[0]}, tudo bem? Aqui é da ${CONFIG.nomeLoja}. Você ainda está com o ${[v.marca,v.modelo,v.anoMod].filter(Boolean).join(' ')}? Tenho um cliente procurando um carro assim e posso melhorar a proposta.`;
 const msgComprador = (c,v) => `Olá ${c.nome.split(' ')[0]}, tudo bem? Aqui é da ${CONFIG.nomeLoja}. Apareceu um ${[v.marca,v.modelo,v.versao,v.anoMod].filter(Boolean).join(' ')} que combina com o que você procura. Quer saber mais?`;
@@ -861,6 +914,7 @@ const CAMPOS = {
     ['anoFab','Ano fab.','year'],['anoMod','Ano modelo','year'],
     ['comb','Combustível'],['cor','Cor'],['km','Km','int'],['fipeValor','Valor FIPE','money'],
     ['pedido','Cliente pede','money'],['oferta','Minha oferta','money'],
+    ['valorCompra','Loja pagou ao dono','money'],['valorVenda','Vendido por','money'],['dataVenda','Data da venda','date'],
     ['status','Status','select',0,'full',ST_V],
     ['obs','Observações (estado, revisões, sinistro…)','area',0,'full']
   ],
@@ -886,6 +940,7 @@ function abrirForm(tipo, dados){
     let ctl;
     if(t==='select') ctl = `<select id="${id}">${opts.map(o=>`<option${o===val?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
     else if(t==='area') ctl = `<textarea id="${id}">${esc(val)}</textarea>`;
+    else if(t==='date') ctl = `<input class="in" type="date" id="${id}" value="${esc(String(val).slice(0,10))}">`;
     else if(t==='plate') return `<div class="field full"><label for="${id}">${esc(label)}</label>
       <div class="pfield"><input class="in" id="${id}" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="ABC1D23" value="${esc(val)}">
       <label class="btn btn-ghost btn-sm" for="f_foto">Foto</label><button type="button" class="btn-ghost btn-sm" id="f_buscar">Buscar</button></div>
@@ -994,7 +1049,7 @@ function cardVenda(v, extra=''){
   </li>`;
 }
 function descCompra(c){
-  const anos = c.anoMin||c.anoMax ? ` · ${c.anoMin||'…'} a ${c.anoMax||'…'}` : '';
+  const anos = c.anoMin && c.anoMax ? ` · ${c.anoMin} a ${c.anoMax}` : c.anoMin ? ` · ${c.anoMin} ou mais novo` : c.anoMax ? ` · até ${c.anoMax}` : '';
   return `${[c.marca,c.modelo].filter(Boolean).join(' ')}${anos}${c.precoMax?' · até '+fmtR(c.precoMax):''}`;
 }
 function cardCompra(c){
@@ -1004,6 +1059,7 @@ function cardCompra(c){
     <div class="who">${esc(c.nome)} · ${esc(fmtTel(c.tel))}</div>
     ${c.obs?`<div class="nums">${esc(c.obs)}</div>`:''}
     ${ms?`<div class="hit">${ms} carro${ms>1?'s combinam':' combina'} · veja em Cruzamentos</div>`:''}
+    ${descartadosDaCompra(c)?`<button class="link-x" data-restaurar="${esc(c.id)}">${descartadosDaCompra(c)} carro(s) marcado(s) sem interesse · mostrar de novo</button>`:''}
     <div class="acts"><a class="btn btn-wa btn-sm" href="${esc(waLink(c.tel, `Olá ${c.nome.split(' ')[0]}, tudo bem? Aqui é da ${CONFIG.nomeLoja}.`))}" target="_blank" rel="noopener">WhatsApp</a>
       <button class="btn-ghost btn-sm" data-act="ed" data-id="${esc(c.id)}">Editar</button><button class="btn-ghost btn-sm" data-act="del" data-id="${esc(c.id)}">Excluir</button>
       <span class="nums" style="align-self:center">desde ${esc(dataBR(c.criado))}</span></div>
@@ -1017,25 +1073,129 @@ function renderCompras(){
   const l = filtra(compras(), $('qC').value, $('fC').value);
   $('listaC').innerHTML = l.length ? l.map(cardCompra).join('') : `<li class="empty">${compras().length?'Nenhuma procura com esse filtro.':'Quando um cliente pedir um carro que não está na loja, cadastre aqui. O app avisa quando aparecer alguém vendendo um carro assim.'}</li>`;
 }
+/* ======================== VENDAS E RESULTADOS ======================== */
+const hojeISO = () => { const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+let vendaAtual = null; // { v, c }
+function abrirVenda(v, c){
+  vendaAtual = { v, c };
+  $('dvInfo').textContent = `${carroTxt(v)}${v.anoMod?' · '+v.anoMod:''}${v.placa?' · '+fmtPlaca(v.placa):''}${c ? ' → comprador: '+c.nome : ''}`;
+  $('dvValor').value = v.valorVenda ? Number(v.valorVenda).toLocaleString('pt-BR') : '';
+  const custo = v.valorCompra || v.oferta || '';
+  $('dvCusto').value = custo ? Number(custo).toLocaleString('pt-BR') : '';
+  $('dvData').value = v.dataVenda ? String(v.dataVenda).slice(0,10) : hojeISO();
+  $('dvErr').textContent = ''; atualizarLucroVenda();
+  $('dlgVenda').showModal(); setTimeout(()=>$('dvValor').focus(), 50);
+}
+function atualizarLucroVenda(){
+  const venda = parseMoney($('dvValor').value), custo = parseMoney($('dvCusto').value);
+  $('dvLucro').textContent = venda && custo ? `Lucro bruto: ${fmtR(venda-custo)} (${((venda-custo)/venda*100).toFixed(1).replace('.',',')}% da venda)` : '';
+}
+['dvValor','dvCusto'].forEach(id=>$(id).addEventListener('input', atualizarLucroVenda));
+$('dvCancel').addEventListener('click', ()=>$('dlgVenda').close());
+$('dvForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const { v, c } = vendaAtual, valor = parseMoney($('dvValor').value), custo = parseMoney($('dvCusto').value);
+  if(!valor){ $('dvErr').textContent = 'Informe por quanto o carro foi vendido.'; $('dvValor').focus(); return; }
+  const btn = $('dvForm').querySelector('button[type=submit]'); btn.disabled = true;
+  try{
+    await salvar({...v, status:'Vendido', valorVenda: valor, valorCompra: custo||'', dataVenda: $('dvData').value || hojeISO(), vendidoPara: c ? c.id : (v.vendidoPara||'')});
+    if(c) await salvar({...c, status:'Atendido'});
+    $('dlgVenda').close(); toast('Venda registrada. Veja em Resultados.');
+  }catch(err){ $('dvErr').textContent = 'Não consegui salvar ('+err.message+').'; }
+  finally{ btn.disabled = false; }
+});
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-vendeu]'); if(!b) return;
+  const v = DB.leads.find(x=>x.id===b.dataset.vendeu), c = DB.leads.find(x=>x.id===b.dataset.cliente);
+  if(v) abrirVenda(v, c);
+});
+let mesSel = hojeISO().slice(0,7);
+const nomeMes = ym => { const [a,m] = ym.split('-').map(Number); return new Date(a,m-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'}); };
+const somaMes = (ym, d) => { const [a,m] = ym.split('-').map(Number); const x = new Date(a, m-1+d, 1); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'); };
+const dataVendaDe = v => String(v.dataVenda || (v.status==='Vendido' ? v.atualizado : '') || '').slice(0,10);
+function renderPainel(){
+  $('mesNome').textContent = nomeMes(mesSel);
+  const vendidos = vendas().filter(v=>v.status==='Vendido' && dataVendaDe(v).startsWith(mesSel)).sort((a,b)=>dataVendaDe(b).localeCompare(dataVendaDe(a)));
+  const fat = vendidos.reduce((t,v)=>t+(Number(v.valorVenda)||0),0);
+  const comCusto = vendidos.filter(v=>v.valorVenda && v.valorCompra);
+  const lucro = comCusto.reduce((t,v)=>t+(v.valorVenda-v.valorCompra),0);
+  const fatComCusto = comCusto.reduce((t,v)=>t+Number(v.valorVenda),0);
+  const ant = somaMes(mesSel,-1), vendAnt = vendas().filter(v=>v.status==='Vendido' && dataVendaDe(v).startsWith(ant)).length;
+  const kpi = (l,v,d,cls='') => `<div class="kpi ${cls}"><span class="l">${esc(l)}</span><span class="v">${v}</span>${d?`<span class="d">${d}</span>`:''}</div>`;
+  $('kpis').innerHTML =
+    kpi('Carros vendidos', esc(vendidos.length), vendAnt||vendidos.length ? `mês anterior: ${esc(vendAnt)}` : '', 'dest') +
+    kpi('Faturamento', esc(fmtR(fat)||'R$ 0'), vendidos.length ? `ticket médio ${esc(fmtR(Math.round(fat/vendidos.length)))}` : '') +
+    kpi('Lucro bruto', `<span class="${lucro<0?'lucro-neg':'lucro-pos'}">${esc(comCusto.length ? fmtR(lucro) : '–')}</span>`, comCusto.length<vendidos.length ? `${esc(vendidos.length-comCusto.length)} venda(s) sem custo informado` : '') +
+    kpi('Margem', esc(fatComCusto ? (lucro/fatComCusto*100).toFixed(1).replace('.',',')+'%' : '–'), 'lucro ÷ faturamento');
+  const avaliados = vendas().filter(v=>String(v.criado||'').slice(0,7)===mesSel).length;
+  const comprados = vendas().filter(v=>/Comprei/.test(v.status)).length;
+  const atendidos = compras().filter(c=>c.status==='Atendido' && String(c.atualizado||'').slice(0,7)===mesSel).length;
+  $('kpis2').innerHTML = kpi('Carros avaliados no mês', esc(avaliados)) + kpi('No estoque agora', esc(comprados)) +
+    kpi('Clientes procurando', esc(compras().filter(compraAtiva).length)) + kpi('Clientes atendidos no mês', esc(atendidos));
+  $('listaVendidos').innerHTML = vendidos.length ? vendidos.map(v=>{
+    const c = v.vendidoPara ? DB.leads.find(x=>x.id===v.vendidoPara) : null, l = v.valorVenda && v.valorCompra ? v.valorVenda - v.valorCompra : null;
+    return `<li class="lead">
+      <div class="top">${v.placa?`<span class="pl">${esc(fmtPlaca(v.placa))}</span>`:''}<span class="car">${esc(carroTxt(v))}${v.anoMod?' · '+esc(v.anoMod):''}</span><span class="badge">${esc(dataVendaDe(v).split('-').reverse().join('/'))}</span></div>
+      <div class="nums">Vendido por <b>${esc(fmtR(v.valorVenda))}</b> · pago ao dono <b>${esc(fmtR(v.valorCompra))}</b>${l!=null?` · lucro <b class="${l<0?'lucro-neg':'lucro-pos'}">${esc(fmtR(l)||'R$ 0')}</b>`:''}</div>
+      <div class="nums">${c?`Comprador: <b>${esc(c.nome)}</b> · `:''}Dono anterior: <b>${esc(v.nome)}</b></div>
+      <div class="acts"><button class="btn-ghost btn-sm" data-vendeu="${esc(v.id)}" data-cliente="${esc(v.vendidoPara||'')}">Editar venda</button><button class="btn-ghost btn-sm sem" data-desfazer="${esc(v.id)}">Desfazer venda</button></div>
+    </li>`; }).join('') : `<li class="empty">Nenhuma venda registrada em ${esc(nomeMes(mesSel))}. Para registrar, toque em “Vendeu” num cruzamento, ou edite o carro em “Querem vender” e mude o status para Vendido.</li>`;
+}
+$('mesAnt').addEventListener('click', ()=>{ mesSel = somaMes(mesSel,-1); renderPainel(); });
+$('mesProx').addEventListener('click', ()=>{ mesSel = somaMes(mesSel,1); renderPainel(); });
+document.addEventListener('click', async e=>{
+  const b = e.target.closest('[data-desfazer]'); if(!b) return;
+  const v = DB.leads.find(x=>x.id===b.dataset.desfazer); if(!v) return;
+  if(!confirm(`Desfazer a venda de ${carroTxt(v)}? Ele volta para os cruzamentos.`)) return;
+  try{
+    const c = v.vendidoPara ? DB.leads.find(x=>x.id===v.vendidoPara) : null;
+    await salvar({...v, status:'Comprei (no estoque)', valorVenda:'', dataVenda:'', vendidoPara:''});
+    if(c && c.status==='Atendido') await salvar({...c, status:'Procurando'});
+    toast('Venda desfeita.');
+  }catch(err){ toast('Não consegui desfazer ('+err.message+').'); }
+});
+
+const abertos = new Set(); // grupos que a pessoa abriu (continuam abertos quando a lista atualiza)
 function renderCruz(){
-  const grupos = compras().filter(compraAtiva).map(c=>({c, xs: cruzamentosDaCompra(c)})).filter(g=>g.xs.length).map(g=>({...g, ms: g.xs.map(x=>x.v)}))
-    .sort((a,b)=>b.xs[0].r.n-a.xs[0].r.n);
-  $('listaX').innerHTML = grupos.length ? grupos.map(({c,ms,xs})=>`<li class="lead cruz">
-      <div class="top"><span class="car">${esc(c.nome)} procura ${esc(descCompra(c))}</span></div>
-      <div class="acts"><a class="btn btn-wa btn-sm" href="${esc(waLink(c.tel, msgComprador(c, ms[0])))}" target="_blank" rel="noopener">Avisar ${esc(c.nome.split(' ')[0])}</a><span class="nums" style="align-self:center">${esc(fmtTel(c.tel))}</span></div>
-      ${xs.map(({v,r})=>`<div class="sub">
-        <div class="top">${v.placa?`<span class="pl">${esc(fmtPlaca(v.placa))}</span>`:''}<span class="car">${esc(carroTxt(v))}${v.anoMod?' · '+esc(v.anoMod):''}</span><span class="badge ${badgeCls(v.status)}">${esc(v.status)}</span></div>
-        <div class="${r.n===2?'hit':'quase'}">${r.n===2 ? 'Combina com o que procura' : 'Parecido: '+esc(r.motivos.join(' · '))}</div>
-        <div class="nums">${/Comprei/.test(v.status)?'<b>Já está no estoque.</b> ':`Dono: <b>${esc(v.nome)}</b> · ${esc(fmtTel(v.tel))} · `}FIPE <b>${esc(fmtR(v.fipeValor))}</b> · ofertei <b>${esc(fmtR(v.oferta))}</b> · pede <b>${esc(fmtR(v.pedido))}</b></div>
-        <div class="acts">${/Comprei/.test(v.status)?'':`<a class="btn btn-wa btn-sm" href="${esc(waLink(v.tel, msgVendedor(v)))}" target="_blank" rel="noopener">Falar com ${esc(v.nome.split(' ')[0])}</a>`}
-          <a class="btn btn-ghost btn-sm" href="${esc(waLink(c.tel, msgComprador(c, v)))}" target="_blank" rel="noopener">Oferecer a ${esc(c.nome.split(' ')[0])}</a></div>
-      </div>`).join('')}
-    </li>`).join('') : `<li class="empty">Nenhum cruzamento agora. Quando um carro avaliado combinar com o que algum cliente procura (mesma marca e modelo; ano e preço iguais ou próximos), ele aparece aqui com os dois contatos.</li>`;
+  const grupos = compras().filter(compraAtiva).map(c=>({c, xs: cruzamentosDaCompra(c)})).filter(g=>g.xs.length)
+    .sort((a,b)=>(b.xs.filter(x=>x.r.n===2).length - a.xs.filter(x=>x.r.n===2).length) || (b.xs.length - a.xs.length));
+  $('listaX').innerHTML = grupos.length ? grupos.map(({c,xs})=>{
+    const nc = xs.filter(x=>x.r.n===2).length, np = xs.length - nc, nd = descartadosDaCompra(c), pn = c.nome.split(' ')[0];
+    return `<li class="lead cruz"><details data-grupo="${esc(c.id)}"${abertos.has(c.id)?' open':''}>
+      <summary><span class="car">${esc(c.nome)}</span><span class="desc">procura ${esc(descCompra(c))}</span>
+        <span class="chips-x">${nc?`<span class="chip ok">${nc} combina${nc>1?'m':''}</span>`:''}${np?`<span class="chip quase">${np} parecido${np>1?'s':''}</span>`:''}</span></summary>
+      <div class="corpo">
+        <div class="acts"><a class="btn btn-wa btn-sm" href="${esc(waLink(c.tel, msgComprador(c, xs[0].v)))}" target="_blank" rel="noopener">Avisar ${esc(pn)}</a><span class="nums" style="align-self:center">${esc(fmtTel(c.tel))}</span></div>
+        ${xs.map(({v,r})=>`<div class="sub">
+          <div class="top">${v.placa?`<span class="pl">${esc(fmtPlaca(v.placa))}</span>`:''}<span class="car">${esc(carroTxt(v))}${v.anoMod?' · '+esc(v.anoMod):''}</span><span class="chip ${r.n===2?'ok':'quase'}">${r.n===2?'Combina':'Parecido'}</span></div>
+          ${r.n===1?`<div class="quase">${esc(r.motivos.join(' · '))}</div>`:''}
+          <div class="nums">${/Comprei/.test(v.status)?'<b>Já está no estoque.</b> ':`Dono: <b>${esc(v.nome)}</b> · ${esc(fmtTel(v.tel))} · `}FIPE <b>${esc(fmtR(v.fipeValor))}</b> · pede <b>${esc(fmtR(v.pedido))}</b></div>
+          <div class="acts">${/Comprei/.test(v.status)?'':`<a class="btn btn-wa btn-sm" href="${esc(waLink(v.tel, msgVendedor(v)))}" target="_blank" rel="noopener">Falar com ${esc(v.nome.split(' ')[0])}</a>`}
+            <a class="btn btn-ghost btn-sm" href="${esc(waLink(c.tel, msgComprador(c, v)))}" target="_blank" rel="noopener">Oferecer a ${esc(pn)}</a>
+            <button class="btn-primary btn-sm" data-vendeu="${esc(v.id)}" data-cliente="${esc(c.id)}">Vendeu</button>
+            <button class="btn-ghost btn-sm sem" data-descartar="${esc(c.id)}" data-carro="${esc(v.id)}">Sem interesse</button></div>
+        </div>`).join('')}
+        ${nd?`<button class="link-x" data-restaurar="${esc(c.id)}">${nd} carro${nd>1?'s':''} descartado${nd>1?'s':''} · mostrar de novo</button>`:''}
+      </div></details></li>`; }).join('')
+    : `<li class="empty">Nenhum cruzamento agora. Quando um carro avaliado combinar com o que algum cliente procura (mesma marca e modelo; ano e preço iguais ou próximos), ele aparece aqui com os dois contatos.</li>`;
   return grupos.length;
 }
+$('listaX').addEventListener('toggle', e=>{ const d=e.target; if(d.dataset && d.dataset.grupo){ if(d.open) abertos.add(d.dataset.grupo); else abertos.delete(d.dataset.grupo); } }, true);
+document.addEventListener('click', async e=>{
+  const bd = e.target.closest('[data-descartar]'), br = e.target.closest('[data-restaurar]');
+  if(!bd && !br) return;
+  const c = DB.leads.find(x=>x.id===(bd ? bd.dataset.descartar : br.dataset.restaurar)); if(!c) return;
+  const antes = Array.isArray(c.descartados) ? c.descartados : [];
+  const depois = bd ? [...new Set([...antes, bd.dataset.carro])] : [];
+  (bd||br).disabled = true;
+  try{
+    await salvar({...c, descartados: depois});
+    if(bd){ const v = DB.leads.find(x=>x.id===bd.dataset.carro); toast(`${v ? carroTxt(v) : 'Carro'} tirado da lista de ${c.nome.split(' ')[0]}.`); }
+  }catch(err){ (bd||br).disabled = false; toast('Não consegui salvar ('+err.message+').'); }
+});
 function badge(id, n){ $(id).hidden = !n; $(id).textContent = n>99?'99+':n; }
 function renderTudo(){
-  renderVendas(); renderCompras(); const nx = renderCruz();
+  renderVendas(); renderCompras(); const nx = renderCruz(); renderPainel();
   badge('nX', nx);
 }
 [['fV',ST_V],['fC',ST_C]].forEach(([id,ops])=>{ $(id).innerHTML = '<option value="">Todos os status</option>'+ops.map(o=>`<option>${esc(o)}</option>`).join(''); });
@@ -1082,7 +1242,8 @@ const TITULOS = {
   avaliar:['Avaliar carro','Fotografe a placa, veja a FIPE, faça sua oferta e cadastre o cliente.'],
   vendas:['Querem vender','Clientes que trouxeram o carro para avaliar.'],
   compras:['Procurando carro','Clientes que querem um carro que você ainda não tem.'],
-  cruz:['Cruzamentos','Quem procura × quem tem o carro. Um toque abre o WhatsApp.']
+  cruz:['Cruzamentos','Quem procura × quem tem o carro. Um toque abre o WhatsApp.'],
+  painel:['Resultados','Vendas, faturamento e lucro do mês.']
 };
 function irPara(v){
   document.querySelectorAll('.view').forEach(s=>s.hidden = s.id!=='v-'+v);
