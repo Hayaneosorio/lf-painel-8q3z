@@ -38,6 +38,9 @@ create table if not exists public.leads (
 create index if not exists leads_tipo_idx  on public.leads (tipo);
 create index if not exists leads_placa_idx on public.leads (placa);
 
+grant select, insert, update, delete on public.leads to authenticated;
+revoke all on public.leads from anon;
+
 -- Segurança: só quem tem login na loja lê e grava.
 -- Sem login (mesmo com o link do app e a chave pública) não se vê nada.
 alter table public.leads enable row level security;
