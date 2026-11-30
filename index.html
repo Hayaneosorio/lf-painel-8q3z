@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Placa FIPE · CRM</title>
+<title>Painel</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="googlebot" content="noindex, nofollow">
 <meta name="theme-color" content="#0b3a8c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1007,7 +1009,7 @@ $('placa').addEventListener('keydown', e=>{ if(e.key==='Enter' && !$('consultar'
 $('consultar').addEventListener('click', consultar);
 const placaAuto = () => !!(CONFIG.provedor.url || CONFIG.placaViaSupabase);
 if(!placaAuto()) $('demoList').textContent = 'Consulta automática pela placa ainda não ligada: depois de digitar a placa você escolhe marca, modelo e ano na FIPE.';
-TITULOS.login = ['Placa FIPE', 'Avaliação de carros e CRM da loja.'];
+TITULOS.login = ['Entrar', 'Acesso restrito.'];
 const hashInicial = location.hash.slice(1);
 const abrirApp = () => irPara(TITULOS[hashInicial] && hashInicial!=='login' ? hashInicial : 'avaliar');
 
