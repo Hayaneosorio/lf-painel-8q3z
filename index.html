@@ -128,6 +128,13 @@ details[open] summary{margin-bottom:12px}
 .chip.ok{background:var(--ok-soft);color:var(--ok)} .chip.quase{background:var(--warn-soft);color:var(--warn)}
 .cruz .corpo{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .cruz .sem{color:var(--err)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--line);padding:4px;border-radius:12px}
+.seg button{min-height:40px;padding:6px 4px;border-radius:9px;background:transparent;color:var(--muted);font-size:13px;position:relative}
+.seg button[aria-selected="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.n2{display:inline-block;margin-left:4px;background:var(--err);color:#fff;font-size:10px;line-height:16px;min-width:16px;padding:0 4px;border-radius:8px}
+.sec-tit{margin:10px 0 0;font-size:13px;font-weight:600;color:var(--muted)}
+.ig{color:var(--blue);text-decoration:none;font-weight:600}
+.ok-txt{color:var(--ok);font-weight:600;font-size:13px}
 .mes{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .mes strong{font:700 24px var(--f-plate);text-transform:uppercase}
 .mes button{min-width:46px;font-size:20px}
@@ -268,6 +275,11 @@ footer{font-size:12px;color:var(--muted);text-align:center}
   <!-- ======================= VENDEDORES ======================= -->
   <main id="v-vendas" class="view" hidden>
     <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="seg" role="tablist" aria-label="Clientes">
+        <button role="tab" data-ir="vendas" aria-selected="true">Querem vender</button>
+        <button role="tab" data-ir="compras">Procurando</button>
+        <button role="tab" data-ir="aniver">Aniversários<span class="n2" data-nani hidden></span></button>
+      </div>
       <button class="btn-primary" id="novaVenda">+ Cliente quer vender</button>
       <div class="tools">
         <input class="in" id="qV" type="search" placeholder="Buscar nome, placa, modelo…" aria-label="Buscar clientes que querem vender">
@@ -281,6 +293,11 @@ footer{font-size:12px;color:var(--muted);text-align:center}
   <!-- ======================= PROCURAS ======================= -->
   <main id="v-compras" class="view" hidden>
     <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="seg" role="tablist" aria-label="Clientes">
+        <button role="tab" data-ir="vendas">Querem vender</button>
+        <button role="tab" data-ir="compras" aria-selected="true">Procurando</button>
+        <button role="tab" data-ir="aniver">Aniversários<span class="n2" data-nani hidden></span></button>
+      </div>
       <button class="btn-primary" id="novaCompra">+ Cliente procurando carro</button>
       <div class="tools">
         <input class="in" id="qC" type="search" placeholder="Buscar nome, modelo…" aria-label="Buscar clientes procurando carro">
@@ -297,13 +314,7 @@ footer{font-size:12px;color:var(--muted);text-align:center}
       <div class="kpis" id="kpis"></div>
       <div class="kpis kpis-sec" id="kpis2"></div>
       <section class="card"><h2>Vendas do mês</h2><ul class="leads" id="listaVendidos"></ul></section>
-    </div>
-  </main>
-
-  <!-- ======================= CRUZAMENTOS ======================= -->
-  <main id="v-cruz" class="view" hidden>
-    <div style="display:flex;flex-direction:column;gap:12px">
-      <ul class="leads" id="listaX"></ul>
+      <h2 class="sec-tit">Conta e backup</h2>
       <section class="card" id="contaCard" hidden>
         <h2>Conta</h2>
         <p style="margin:0" id="contaInfo"></p>
@@ -328,13 +339,42 @@ footer{font-size:12px;color:var(--muted);text-align:center}
     </div>
   </main>
 
+  <!-- ======================= ESTOQUE ======================= -->
+  <main id="v-estoque" class="view" hidden>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <button class="btn-primary" id="novoEstoque">+ Carro no estoque</button>
+      <div class="tools"><input class="in" id="qE" type="search" placeholder="Buscar placa, modelo…" aria-label="Buscar no estoque"></div>
+      <div class="status" id="resumoEstoque"></div>
+      <ul class="leads" id="listaE"></ul>
+    </div>
+  </main>
+
+  <!-- ======================= ANIVERSARIANTES ======================= -->
+  <main id="v-aniver" class="view" hidden>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="seg" role="tablist" aria-label="Clientes">
+        <button role="tab" data-ir="vendas">Querem vender</button>
+        <button role="tab" data-ir="compras">Procurando</button>
+        <button role="tab" data-ir="aniver" aria-selected="true">Aniversários<span class="n2" data-nani hidden></span></button>
+      </div>
+      <ul class="leads" id="listaA"></ul>
+    </div>
+  </main>
+
+  <!-- ======================= CRUZAMENTOS ======================= -->
+  <main id="v-cruz" class="view" hidden>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <ul class="leads" id="listaX"></ul>
+    </div>
+  </main>
+
   <footer>Valores: Tabela FIPE (API pública Parallelum / BrasilAPI). Preço médio de referência, não é oferta de compra.</footer>
 </div>
 
 <nav class="tabs" aria-label="Seções">
   <button data-v="avaliar" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Avaliar</button>
-  <button data-v="vendas"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 16l1.5-5h11l1.5 5M4 16h16v3H4zM7 19v2M17 19v2"/></svg>Querem vender<span class="n" id="nV" hidden></span></button>
-  <button data-v="compras"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>Procurando<span class="n" id="nC" hidden></span></button>
+  <button data-v="clientes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.6.8 2.6 2.6 3 5.2"/></svg>Clientes<span class="n" id="nA" hidden></span></button>
+  <button data-v="estoque"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 16l1.5-5h11l1.5 5M4 16h16v3H4zM7 19v2M17 19v2"/></svg>Estoque<span class="n" id="nE" hidden></span></button>
   <button data-v="cruz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h11l-3-3M20 17H9l3 3"/></svg>Cruzamentos<span class="n" id="nX" hidden></span></button>
   <button data-v="painel"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Resultados</button>
 </nav>
@@ -346,6 +386,7 @@ footer{font-size:12px;color:var(--muted);text-align:center}
       <label class="field">Vendido por (R$) *<input class="in" id="dvValor" inputmode="numeric" autocomplete="off"></label>
       <label class="field">Loja pagou ao dono (R$)<input class="in" id="dvCusto" inputmode="numeric" autocomplete="off"></label>
       <label class="field full">Data da venda<input class="in" type="date" id="dvData"></label>
+      <label class="field full">Comprador (opcional)<select id="dvComprador"></select></label>
     </div>
     <div class="status" id="dvLucro"></div>
     <div class="status err" id="dvErr"></div>
@@ -418,6 +459,13 @@ const tokens = s => norm(s).replace(/[()\/,.-]/g,' ').split(/\s+/).filter(Boolea
 async function getJSON(url, opts){ const r = await fetch(url, opts); if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }
 const cache = new Map();
 const getCached = url => { if(!cache.has(url)) cache.set(url, getJSON(url).catch(e=>{cache.delete(url);throw e;})); return cache.get(url); };
+const limparIG = s => String(s||'').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/^@/,'').replace(/[/?#].*$/,'').replace(/[^A-Za-z0-9._]/g,'').slice(0,30);
+const igLink = h => h ? `<a class="ig" href="https://instagram.com/${encodeURIComponent(h)}" target="_blank" rel="noopener">@${esc(h)}</a>` : '';
+// Nascimento guardado como AAAA-MM-DD; ano 1900 = ano não informado.
+function nascISO(t){ if(!t) return ''; const m = t.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?$/); if(!m) return null;
+  const d=+m[1], mo=+m[2], a=m[3]?+m[3]:1900; if(mo<1||mo>12||d<1||d>31||a<1900||a>new Date().getFullYear()) return null;
+  return a+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0'); }
+function nascBR(iso){ if(!iso) return ''; const [a,m,d]=String(iso).slice(0,10).split('-'); return a==='1900' ? `${d}/${m}` : `${d}/${m}/${a}`; }
 const carroTxt = v => [v.marca, v.modelo, v.versao].filter(Boolean).join(' ') || 'Carro sem modelo';
 
 /* ======================== BANCO LOCAL ======================== */
@@ -428,7 +476,7 @@ let DB = { leads: [] };
 const NUVEM = !!(CONFIG.supabase.url && CONFIG.supabase.chave);
 const sb = NUVEM && window.supabase ? window.supabase.createClient(CONFIG.supabase.url, CONFIG.supabase.chave) : null;
 let usuario = '';
-const CAMPOS_DB = ['tipo','status','nome','tel','placa','marca','modelo','versao','anoFab','anoMod','comb','cor','km','fipeValor','fipeCod','fipeMes','oferta','pedido','anoMin','anoMax','precoMax','obs','descartados','vendidoPara','valorVenda','valorCompra','dataVenda'];
+const CAMPOS_DB = ['tipo','status','nome','tel','placa','marca','modelo','versao','anoFab','anoMod','comb','cor','km','fipeValor','fipeCod','fipeMes','oferta','pedido','anoMin','anoMax','precoMax','obs','descartados','vendidoPara','valorVenda','valorCompra','dataVenda','dataNasc','instagram','precoVenda','parabensEm'];
 const snake = k => k.replace(/[A-Z]/g, m=>'_'+m.toLowerCase());
 const toRow = l => Object.fromEntries(CAMPOS_DB.map(k=>[snake(k), k==='descartados' ? (Array.isArray(l[k]) ? l[k] : []) : (l[k]===''||l[k]==null ? null : l[k])]));
 const fromRow = r => { const o = { id:r.id, criado:r.criado, atualizado:r.atualizado, criadoPor:r.criado_por||'' }; CAMPOS_DB.forEach(k=>o[k]=r[snake(k)]??''); o.descartados = Array.isArray(r.descartados) ? r.descartados : []; return o; };
@@ -503,7 +551,7 @@ function avaliarCombina(c, v){
   const motivos = [], ano = Number(v.anoMod)||0;
   if(ano && c.anoMin && ano < Number(c.anoMin)){ if(Number(c.anoMin)-ano > TOL_ANOS) return { n:0 }; motivos.push(`ano ${ano} (procura a partir de ${c.anoMin})`); }
   if(ano && c.anoMax && ano > Number(c.anoMax)){ if(ano-Number(c.anoMax) > TOL_ANOS) return { n:0 }; motivos.push(`ano ${ano} (procura até ${c.anoMax})`); }
-  const preco = v.pedido || v.fipeValor || v.oferta || 0;
+  const preco = v.precoVenda || v.pedido || v.fipeValor || v.oferta || 0;
   if(c.precoMax && preco && preco > c.precoMax*1.05){ if(preco > c.precoMax*(1+TOL_PRECO)) return { n:0 }; motivos.push(`${fmtR(preco)} (paga até ${fmtR(c.precoMax)})`); }
   return { n: motivos.length ? 1 : 2, motivos };
 }
@@ -517,7 +565,7 @@ const matchesDaVenda = v => compras().filter(c=>compraAtiva(c) && !descartou(c,v
 const cruzamentosDaCompra = c => vendas().filter(v=>vendaAtiva(v) && !descartou(c,v)).map(v=>({ v, r: avaliarCombina(c,v) })).filter(x=>x.r.n>0).sort((a,b)=>b.r.n-a.r.n);
 const descartadosDaCompra = c => (Array.isArray(c.descartados)?c.descartados:[]).filter(id=>vendas().some(v=>v.id===id)).length;
 
-const msgVendedor = v => `Olá ${v.nome.split(' ')[0]}, tudo bem? Aqui é da ${CONFIG.nomeLoja}. Você ainda está com o ${[v.marca,v.modelo,v.anoMod].filter(Boolean).join(' ')}? Tenho um cliente procurando um carro assim e posso melhorar a proposta.`;
+const msgVendedor = v => `Olá ${String(v.nome||'').split(' ')[0]}, tudo bem? Aqui é da ${CONFIG.nomeLoja}. Você ainda está com o ${[v.marca,v.modelo,v.anoMod].filter(Boolean).join(' ')}? Tenho um cliente procurando um carro assim e posso melhorar a proposta.`;
 const msgComprador = (c,v) => `Olá ${c.nome.split(' ')[0]}, tudo bem? Aqui é da ${CONFIG.nomeLoja}. Apareceu um ${[v.marca,v.modelo,v.versao,v.anoMod].filter(Boolean).join(' ')} que combina com o que você procura. Quer saber mais?`;
 
 /* ======================== OCR DA PLACA ======================== */
@@ -909,17 +957,20 @@ $('mAno').addEventListener('change', async ()=>{
 const CAMPOS = {
   venda: [
     ['nome','Nome do cliente','text',1,'full'],['tel','Telefone / WhatsApp','tel',1,'full'],
+    ['dataNasc','Nascimento (dd/mm/aaaa)','nasc'],['instagram','Instagram','ig'],
     ['placa','Placa','plate',0,'full'],
-    ['marca','Marca'],['modelo','Modelo'],['versao','Versão','text',0,'full'],
+    ['marca','Marca'],['modelo','Modelo','text',1],['versao','Versão','text',0,'full'],
     ['anoFab','Ano fab.','year'],['anoMod','Ano modelo','year'],
     ['comb','Combustível'],['cor','Cor'],['km','Km','int'],['fipeValor','Valor FIPE','money'],
     ['pedido','Cliente pede','money'],['oferta','Minha oferta','money'],
+    ['precoVenda','Preço de venda (anúncio)','money'],
     ['valorCompra','Loja pagou ao dono','money'],['valorVenda','Vendido por','money'],['dataVenda','Data da venda','date'],
     ['status','Status','select',0,'full',ST_V],
     ['obs','Observações (estado, revisões, sinistro…)','area',0,'full']
   ],
   compra: [
     ['nome','Nome do cliente','text',1,'full'],['tel','Telefone / WhatsApp','tel',1,'full'],
+    ['dataNasc','Nascimento (dd/mm/aaaa)','nasc'],['instagram','Instagram','ig'],
     ['marca','Marca desejada'],['modelo','Modelo desejado'],
     ['anoMin','Ano a partir de','year'],['anoMax','Ano até','year'],
     ['precoMax','Paga até','money'],['status','Status','select',0,'',ST_C],
@@ -927,12 +978,19 @@ const CAMPOS = {
   ]
 };
 let editando = null;
+const EST = 'Comprei (no estoque)';
 function abrirForm(tipo, dados){
-  editando = { tipo, id: dados && dados.id, base: dados||{} };
-  $('dlgTit').textContent = dados && dados.id ? 'Editar cliente' : (tipo==='venda' ? 'Cliente quer vender' : 'Cliente procurando carro');
+  const est = tipo==='venda' && (dados||{}).status===EST;
+  editando = { tipo, id: dados && dados.id, base: dados||{}, est };
+  $('dlgTit').textContent = est ? (dados && dados.id ? 'Editar carro do estoque' : 'Carro no estoque') : dados && dados.id ? 'Editar cliente' : (tipo==='venda' ? 'Cliente quer vender' : 'Cliente procurando carro');
   $('dlgErr').textContent='';
   $('dlgCampos').innerHTML = CAMPOS[tipo].map(([k,label,t='text',req,cls='',opts])=>{
+    if(est && k==='nome'){ label='Dono anterior / origem (opcional)'; req=0; }
+    if(est && k==='tel'){ label='Telefone do dono anterior (opcional)'; req=0; }
+    if(est && (k==='dataNasc'||k==='instagram'||k==='pedido')) return '';
     let val = (dados||{})[k]; if(val==null) val='';
+    if(t==='nasc') val = nascBR(val);
+    if(t==='ig') val = val ? '@'+val : '';
     if(t==='money') val = val ? Number(val).toLocaleString('pt-BR') : '';
     if(t==='tel') val = fmtTel(val);
     if(t==='plate') val = fmtPlaca(val);
@@ -946,11 +1004,14 @@ function abrirForm(tipo, dados){
       <label class="btn btn-ghost btn-sm" for="f_foto">Foto</label><button type="button" class="btn-ghost btn-sm" id="f_buscar">Buscar</button></div>
       <input type="file" id="f_foto" accept="image/*" capture="environment" hidden>
       <span class="status" id="f_placaSt" role="status">${dados && dados.id ? '' : 'Digite a placa ou tire uma foto: o carro e a FIPE são preenchidos sozinhos.'}</span></div>`;
+    else if(t==='nasc') ctl = `<input class="in" id="${id}" inputmode="numeric" autocomplete="off" placeholder="dd/mm/aaaa" maxlength="10" value="${esc(val)}">`;
+    else if(t==='ig') ctl = `<input class="in" id="${id}" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@usuario" value="${esc(val)}">`;
     else { const im = {tel:'tel',money:'numeric',int:'numeric',year:'numeric'}[t]||'text';
       ctl = `<input class="in" id="${id}" inputmode="${im}" ${t==='tel'?'type="tel" autocomplete="tel"':'autocomplete="off"'} value="${esc(val)}"${rq}${t==='year'?' maxlength="4"':''}${t==='plate'?' maxlength="8" style="text-transform:uppercase"':''}>`; }
     return `<label class="field ${cls}">${esc(label)}${star}${ctl}</label>`;
   }).join('');
   const tel = $('f_tel'); tel.addEventListener('input', ()=>{ tel.value = fmtTel(tel.value); });
+  const fn = $('f_dataNasc'); if(fn) fn.addEventListener('input', ()=>{ const d=fn.value.replace(/\D/g,'').slice(0,8); fn.value = d.length>4 ? d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4) : d.length>2 ? d.slice(0,2)+'/'+d.slice(2) : d; });
   $('dlgExcluir').hidden = !(dados && dados.id);
   if(tipo==='venda'){
     const pl = $('f_placa'); let ultimaBusca = limparPlaca(pl.value);
@@ -1006,13 +1067,18 @@ $('dlgExcluir').addEventListener('click', async ()=>{
 });
 $('dlgForm').addEventListener('submit', async e=>{
   e.preventDefault();
-  const {tipo, id, base} = editando, out = {...base, tipo};
+  const {tipo, id, base, est} = editando, out = {...base, tipo};
   for(const [k,,t='text'] of CAMPOS[tipo]){
+    if(!$('f_'+k)) continue;
     const raw = $('f_'+k).value.trim();
+    if(t==='nasc'){ const r = nascISO(raw); if(r===null){ $('dlgErr').textContent='Data de nascimento inválida. Use dd/mm/aaaa (ou só dd/mm).'; $('f_'+k).focus(); return; } out[k]=r; continue; }
+    if(t==='ig'){ out[k] = limparIG(raw); continue; }
     out[k] = t==='money' ? parseMoney(raw) : (t==='int'||t==='year') ? (Number(raw.replace(/\D/g,''))||'') : t==='tel' ? raw.replace(/\D/g,'') : t==='plate' ? limparPlaca(raw) : raw;
   }
-  if(!out.nome){ $('dlgErr').textContent='Informe o nome do cliente.'; $('f_nome').focus(); return; }
-  if(out.tel.length<10){ $('dlgErr').textContent='Informe o telefone com DDD.'; $('f_tel').focus(); return; }
+  const ehEst = est || out.status===EST;
+  if(!ehEst && !out.nome){ $('dlgErr').textContent='Informe o nome do cliente.'; $('f_nome').focus(); return; }
+  if((!ehEst || out.tel) && out.tel.length<10){ $('dlgErr').textContent='Informe o telefone com DDD.'; $('f_tel').focus(); return; }
+  if(tipo==='venda' && !out.modelo){ $('dlgErr').textContent='Informe o modelo do carro (ex.: Onix, HB20).'; $('f_modelo').focus(); return; }
   if(tipo==='compra' && !out.marca && !out.modelo){ $('dlgErr').textContent='Informe pelo menos a marca ou o modelo desejado, para o cruzamento funcionar.'; return; }
   if(id) out.id = id;
   const btn = $('dlgForm').querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'Salvando…';
@@ -1022,7 +1088,7 @@ $('dlgForm').addEventListener('submit', async e=>{
   finally{ btn.disabled = false; btn.textContent = 'Salvar'; }
   $('dlg').close();
   const ms = tipo==='venda' ? matchesDaVenda(salvo) : matchesDaCompra(salvo);
-  if(!id){ irPara(tipo==='venda'?'vendas':'compras'); if(ms.length) toast(`${ms.length} cruzamento${ms.length>1?'s':''} encontrado${ms.length>1?'s':''}! Veja em Cruzamentos.`); }
+  if(!id){ irPara(tipo==='compra' ? 'compras' : salvo.status===EST ? 'estoque' : 'vendas'); if(ms.length) toast(`${ms.length} cruzamento${ms.length>1?'s':''} encontrado${ms.length>1?'s':''}! Veja em Cruzamentos.`); }
   if(tipo==='venda' && !id){ limparResultado(); $('resCard').hidden=true; setPlaca(''); $('previewBox').hidden=true; $('ocrStatus').textContent=''; }
 });
 function toast(msg){ const t=document.createElement('div'); t.setAttribute('role','status'); t.textContent=msg;
@@ -1039,7 +1105,7 @@ function cardVenda(v, extra=''){
   const pc = v.fipeValor && v.oferta ? ` (${Math.round(v.oferta/v.fipeValor*100)}%)` : '';
   return `<li class="lead">
     <div class="top">${v.placa?`<span class="pl">${esc(fmtPlaca(v.placa))}</span>`:''}<span class="car">${esc(carroTxt(v))}${v.anoMod?' · '+esc(v.anoMod):''}</span><span class="badge ${badgeCls(v.status)}">${esc(v.status)}</span></div>
-    <div class="who">${esc(v.nome)} · ${esc(fmtTel(v.tel))}</div>
+    <div class="who">${esc(v.nome||'—')}${v.tel?' · '+esc(fmtTel(v.tel)):''}${v.instagram?' · '+igLink(v.instagram):''}</div>
     <div class="nums">FIPE <b>${esc(fmtR(v.fipeValor))}</b> · Oferta <b>${esc(fmtR(v.oferta))}${esc(pc)}</b> · Pede <b>${esc(fmtR(v.pedido))}</b>${v.km?` · <b>${esc(Number(v.km).toLocaleString('pt-BR'))} km</b>`:''}${v.cor?' · '+esc(v.cor):''}</div>
     ${v.obs?`<div class="nums">${esc(v.obs)}</div>`:''}
     ${ms?`<div class="hit">${ms} cliente${ms>1?'s procuram':' procura'} esse carro</div>`:''}
@@ -1056,7 +1122,7 @@ function cardCompra(c){
   const ms = compraAtiva(c) ? matchesDaCompra(c).length : 0;
   return `<li class="lead">
     <div class="top"><span class="car">${esc(descCompra(c))}</span><span class="badge ${badgeCls(c.status)}">${esc(c.status)}</span></div>
-    <div class="who">${esc(c.nome)} · ${esc(fmtTel(c.tel))}</div>
+    <div class="who">${esc(c.nome)} · ${esc(fmtTel(c.tel))}${c.instagram?' · '+igLink(c.instagram):''}</div>
     ${c.obs?`<div class="nums">${esc(c.obs)}</div>`:''}
     ${ms?`<div class="hit">${ms} carro${ms>1?'s combinam':' combina'} · veja em Cruzamentos</div>`:''}
     ${descartadosDaCompra(c)?`<button class="link-x" data-restaurar="${esc(c.id)}">${descartadosDaCompra(c)} carro(s) marcado(s) sem interesse · mostrar de novo</button>`:''}
@@ -1066,7 +1132,7 @@ function cardCompra(c){
   </li>`;
 }
 function renderVendas(){
-  const l = filtra(vendas(), $('qV').value, $('fV').value);
+  const fv = $('fV').value, l = filtra(vendas().filter(v=>fv ? true : v.status!==EST), $('qV').value, fv);
   $('listaV').innerHTML = l.length ? l.map(v=>cardVenda(v)).join('') : `<li class="empty">${vendas().length?'Nenhum cliente com esse filtro.':'Nenhum cliente cadastrado ainda. Avalie um carro na aba Avaliar e toque em “Cadastrar cliente”.'}</li>`;
 }
 function renderCompras(){
@@ -1082,7 +1148,10 @@ function abrirVenda(v, c){
   $('dvValor').value = v.valorVenda ? Number(v.valorVenda).toLocaleString('pt-BR') : '';
   const custo = v.valorCompra || v.oferta || '';
   $('dvCusto').value = custo ? Number(custo).toLocaleString('pt-BR') : '';
+  if(!v.valorVenda && v.precoVenda) $('dvValor').value = Number(v.precoVenda).toLocaleString('pt-BR');
   $('dvData').value = v.dataVenda ? String(v.dataVenda).slice(0,10) : hojeISO();
+  const ints = compras().filter(x=>compraAtiva(x) || (c && x.id===c.id)).map(x=>({x, n: avaliarCombina(x, v).n})).sort((a,b)=>b.n-a.n);
+  $('dvComprador').innerHTML = '<option value="">Cliente de fora / não cadastrado</option>' + ints.map(({x,n})=>`<option value="${esc(x.id)}"${c&&x.id===c.id?' selected':''}>${esc(x.nome)}${n===2?' · combina':n===1?' · parecido':''}</option>`).join('');
   $('dvErr').textContent = ''; atualizarLucroVenda();
   $('dlgVenda').showModal(); setTimeout(()=>$('dvValor').focus(), 50);
 }
@@ -1094,11 +1163,11 @@ function atualizarLucroVenda(){
 $('dvCancel').addEventListener('click', ()=>$('dlgVenda').close());
 $('dvForm').addEventListener('submit', async e=>{
   e.preventDefault();
-  const { v, c } = vendaAtual, valor = parseMoney($('dvValor').value), custo = parseMoney($('dvCusto').value);
+  const { v } = vendaAtual, c = DB.leads.find(x=>x.id===$('dvComprador').value) || null, valor = parseMoney($('dvValor').value), custo = parseMoney($('dvCusto').value);
   if(!valor){ $('dvErr').textContent = 'Informe por quanto o carro foi vendido.'; $('dvValor').focus(); return; }
   const btn = $('dvForm').querySelector('button[type=submit]'); btn.disabled = true;
   try{
-    await salvar({...v, status:'Vendido', valorVenda: valor, valorCompra: custo||'', dataVenda: $('dvData').value || hojeISO(), vendidoPara: c ? c.id : (v.vendidoPara||'')});
+    await salvar({...v, status:'Vendido', valorVenda: valor, valorCompra: custo||'', dataVenda: $('dvData').value || hojeISO(), vendidoPara: c ? c.id : ''});
     if(c) await salvar({...c, status:'Atendido'});
     $('dlgVenda').close(); toast('Venda registrada. Veja em Resultados.');
   }catch(err){ $('dvErr').textContent = 'Não consegui salvar ('+err.message+').'; }
@@ -1169,8 +1238,8 @@ function renderCruz(){
         ${xs.map(({v,r})=>`<div class="sub">
           <div class="top">${v.placa?`<span class="pl">${esc(fmtPlaca(v.placa))}</span>`:''}<span class="car">${esc(carroTxt(v))}${v.anoMod?' · '+esc(v.anoMod):''}</span><span class="chip ${r.n===2?'ok':'quase'}">${r.n===2?'Combina':'Parecido'}</span></div>
           ${r.n===1?`<div class="quase">${esc(r.motivos.join(' · '))}</div>`:''}
-          <div class="nums">${/Comprei/.test(v.status)?'<b>Já está no estoque.</b> ':`Dono: <b>${esc(v.nome)}</b> · ${esc(fmtTel(v.tel))} · `}FIPE <b>${esc(fmtR(v.fipeValor))}</b> · pede <b>${esc(fmtR(v.pedido))}</b></div>
-          <div class="acts">${/Comprei/.test(v.status)?'':`<a class="btn btn-wa btn-sm" href="${esc(waLink(v.tel, msgVendedor(v)))}" target="_blank" rel="noopener">Falar com ${esc(v.nome.split(' ')[0])}</a>`}
+          <div class="nums">${/Comprei/.test(v.status)?'<b>Já está no estoque.</b> ':`Dono: <b>${esc(v.nome||'—')}</b> · ${esc(fmtTel(v.tel))} · `}${v.precoVenda?`Preço <b>${esc(fmtR(v.precoVenda))}</b> · `:''}FIPE <b>${esc(fmtR(v.fipeValor))}</b> · pede <b>${esc(fmtR(v.pedido))}</b></div>
+          <div class="acts">${/Comprei/.test(v.status)||!v.tel?'':`<a class="btn btn-wa btn-sm" href="${esc(waLink(v.tel, msgVendedor(v)))}" target="_blank" rel="noopener">Falar com ${esc(String(v.nome||'dono').split(' ')[0])}</a>`}
             <a class="btn btn-ghost btn-sm" href="${esc(waLink(c.tel, msgComprador(c, v)))}" target="_blank" rel="noopener">Oferecer a ${esc(pn)}</a>
             <button class="btn-primary btn-sm" data-vendeu="${esc(v.id)}" data-cliente="${esc(c.id)}">Vendeu</button>
             <button class="btn-ghost btn-sm sem" data-descartar="${esc(c.id)}" data-carro="${esc(v.id)}">Sem interesse</button></div>
@@ -1193,10 +1262,84 @@ document.addEventListener('click', async e=>{
     if(bd){ const v = DB.leads.find(x=>x.id===bd.dataset.carro); toast(`${v ? carroTxt(v) : 'Carro'} tirado da lista de ${c.nome.split(' ')[0]}.`); }
   }catch(err){ (bd||br).disabled = false; toast('Não consegui salvar ('+err.message+').'); }
 });
+/* ======================== ESTOQUE ======================== */
+const estoque = () => vendas().filter(v=>v.status===EST);
+const diasDesde = iso => iso ? Math.max(0, Math.floor((Date.now()-new Date(iso).getTime())/864e5)) : 0;
+function renderEstoque(){
+  const q = norm($('qE').value).trim();
+  const l = estoque().filter(v=>!q || norm([v.placa,v.marca,v.modelo,v.versao,v.cor,v.anoMod].join(' ')).includes(q)).sort((a,b)=>String(b.criado).localeCompare(String(a.criado)));
+  const tot = estoque(), custo = tot.reduce((t,v)=>t+(Number(v.valorCompra||v.oferta)||0),0);
+  $('resumoEstoque').textContent = tot.length ? `${tot.length} carro${tot.length>1?'s':''} na loja · investido ${fmtR(custo)||'R$ 0'}` : '';
+  let comInteresse = 0;
+  $('listaE').innerHTML = l.length ? l.map(v=>{
+    const ms = matchesDaVenda(v).length; if(ms) comInteresse++;
+    const custoV = v.valorCompra || v.oferta;
+    return `<li class="lead">
+      <div class="top">${v.placa?`<span class="pl">${esc(fmtPlaca(v.placa))}</span>`:''}<span class="car">${esc(carroTxt(v))}${v.anoMod?' · '+esc(v.anoMod):''}</span><span class="badge">${esc(diasDesde(v.criado))} dia${diasDesde(v.criado)===1?'':'s'}</span></div>
+      <div class="nums">Preço <b>${esc(fmtR(v.precoVenda))}</b> · Custo <b>${esc(fmtR(custoV))}</b> · FIPE <b>${esc(fmtR(v.fipeValor))}</b>${v.km?` · <b>${esc(Number(v.km).toLocaleString('pt-BR'))} km</b>`:''}${v.cor?' · '+esc(v.cor):''}</div>
+      ${v.nome?`<div class="nums">Veio de: ${esc(v.nome)}${v.tel?' · '+esc(fmtTel(v.tel)):''}</div>`:''}
+      ${v.obs?`<div class="nums">${esc(v.obs)}</div>`:''}
+      ${ms?`<div class="hit">${ms} cliente${ms>1?'s procuram':' procura'} esse carro · veja em Cruzamentos</div>`:''}
+      <div class="acts"><button class="btn-primary btn-sm" data-vendeu="${esc(v.id)}" data-cliente="">Vendeu</button>
+        <button class="btn-ghost btn-sm" data-act="ed" data-id="${esc(v.id)}">Editar</button><button class="btn-ghost btn-sm sem" data-act="del" data-id="${esc(v.id)}">Excluir</button></div>
+    </li>`; }).join('') : `<li class="empty">${tot.length?'Nenhum carro com essa busca.':'Nenhum carro no estoque. Toque em “+ Carro no estoque”, ou mude o status de um carro avaliado para “Comprei (no estoque)”. Quem estiver procurando um carro assim aparece em Cruzamentos.'}</li>`;
+  return comInteresse;
+}
+$('qE').addEventListener('input', renderEstoque);
+$('novoEstoque').addEventListener('click', ()=>abrirForm('venda', {status:EST}));
+
+/* ======================== ANIVERSARIANTES ======================== */
+const hojeD = () => { const d=new Date(); d.setHours(0,0,0,0); return d; };
+function proxAniver(iso){
+  if(!iso) return null; const [a,m,d] = String(iso).slice(0,10).split('-').map(Number); if(!m||!d) return null;
+  const h = hojeD(); let ano = h.getFullYear();
+  const data = y => { const dd = (m===2&&d===29&&!(y%4===0&&(y%100!==0||y%400===0))) ? 28 : d; return new Date(y, m-1, dd); };
+  let x = data(ano); if(x < h) x = data(++ano);
+  return { dias: Math.round((x-h)/864e5), idade: a>1900 ? ano-a : null, data: x };
+}
+const MSGS_ANIVER = [
+  (n,l) => `Oi, ${n}! Hoje é o seu dia, e toda a equipe da ${l} deseja um feliz aniversário, com muita saúde, alegria e conquistas. Que o novo ano seja de estrada boa e muitas realizações! 🎉`,
+  (n,l) => `Feliz aniversário, ${n}! 🎂 A ${l} deseja um ano cheio de alegria, saúde e muitos quilômetros de felicidade. Conte sempre com a gente!`,
+  (n,l) => `Parabéns, ${n}! Passando para desejar um aniversário incrível e um ano de muitas vitórias. Um abraço de toda a equipe da ${l}! 🥳`
+];
+function aniversariantes(){
+  const pessoas = new Map();
+  DB.leads.filter(l=>l.dataNasc).forEach(l=>{
+    const chave = String(l.tel||'').replace(/\D/g,'') || norm(l.nome);
+    const p = pessoas.get(chave) || { nome:l.nome, tel:l.tel, instagram:l.instagram, dataNasc:l.dataNasc, ids:[], parabensEm:'' };
+    p.ids.push(l.id); if(!p.instagram && l.instagram) p.instagram = l.instagram;
+    if(l.parabensEm && l.parabensEm > p.parabensEm) p.parabensEm = l.parabensEm;
+    pessoas.set(chave, p);
+  });
+  return [...pessoas.values()].map(p=>({...p, ...proxAniver(p.dataNasc)})).filter(p=>p.dias!=null && p.dias<=30).sort((a,b)=>a.dias-b.dias);
+}
+function renderAniver(){
+  const lista = aniversariantes(), hoje = hojeISO();
+  let pendentesHoje = 0;
+  $('listaA').innerHTML = lista.length ? lista.map((p,i)=>{
+    const ehHoje = p.dias===0, feito = p.parabensEm===hoje; if(ehHoje && !feito) pendentesHoje++;
+    const quando = ehHoje ? 'Hoje' : p.dias===1 ? 'Amanhã' : `${p.data.toLocaleDateString('pt-BR',{weekday:'short', day:'2-digit', month:'2-digit'})} · em ${p.dias} dias`;
+    const msg = MSGS_ANIVER[i % MSGS_ANIVER.length](String(p.nome||'').split(' ')[0], CONFIG.nomeLoja);
+    return `<li class="lead">
+      <div class="top"><span class="car">${esc(p.nome)}</span><span class="chip ${ehHoje?'ok':''}">${esc(quando)}</span></div>
+      <div class="who">${p.idade?`Faz ${esc(p.idade)} anos · `:''}${esc(fmtTel(p.tel))}${p.instagram?' · '+igLink(p.instagram):''}</div>
+      ${feito?'<div class="ok-txt">Parabenizado hoje ✓</div>':''}
+      <div class="acts">${p.tel?`<a class="btn btn-wa btn-sm" data-parabens="${esc(p.ids.join(','))}" href="${esc(waLink(p.tel, msg))}" target="_blank" rel="noopener">${ehHoje?'Parabenizar no WhatsApp':'Mandar parabéns'}</a>`:''}
+        ${p.instagram?`<a class="btn btn-ghost btn-sm" href="https://instagram.com/${encodeURIComponent(p.instagram)}" target="_blank" rel="noopener">Abrir Instagram</a>`:''}</div>
+    </li>`; }).join('') : `<li class="empty">Nenhum aniversário nos próximos 30 dias. Preencha a data de nascimento nos cadastros dos clientes; ela é opcional.</li>`;
+  document.querySelectorAll('[data-nani]').forEach(e=>{ e.hidden = !pendentesHoje; e.textContent = pendentesHoje; });
+  return pendentesHoje;
+}
+document.addEventListener('click', e=>{
+  const a = e.target.closest('[data-parabens]'); if(!a) return;
+  const hoje = hojeISO();
+  a.dataset.parabens.split(',').forEach(id=>{ const l = DB.leads.find(x=>x.id===id); if(l && l.parabensEm!==hoje) salvar({...l, parabensEm: hoje}).catch(()=>{}); });
+});
+
 function badge(id, n){ $(id).hidden = !n; $(id).textContent = n>99?'99+':n; }
 function renderTudo(){
   renderVendas(); renderCompras(); const nx = renderCruz(); renderPainel();
-  badge('nX', nx);
+  badge('nX', nx); badge('nE', renderEstoque()); badge('nA', renderAniver());
 }
 [['fV',ST_V],['fC',ST_C]].forEach(([id,ops])=>{ $(id).innerHTML = '<option value="">Todos os status</option>'+ops.map(o=>`<option>${esc(o)}</option>`).join(''); });
 ['qV','fV'].forEach(id=>$(id).addEventListener('input', renderVendas));
@@ -1220,7 +1363,7 @@ function baixar(nome, conteudo, tipo){
 const hoje = () => new Date().toISOString().slice(0,10);
 $('expJson').addEventListener('click', ()=>{ baixar(`crm-loja-${hoje()}.json`, JSON.stringify(DB,null,1), 'application/json'); $('bkStatus').textContent=`Backup com ${DB.leads.length} cadastros baixado.`; });
 $('expCsv').addEventListener('click', ()=>{
-  const cols = [['tipo','Tipo'],['status','Status'],['nome','Nome'],['tel','Telefone'],['placa','Placa'],['marca','Marca'],['modelo','Modelo'],['versao','Versão'],['anoFab','Ano fab.'],['anoMod','Ano mod.'],['comb','Combustível'],['cor','Cor'],['km','Km'],['fipeValor','FIPE'],['fipeCod','Código FIPE'],['fipeMes','Mês FIPE'],['oferta','Oferta'],['pedido','Cliente pede'],['anoMin','Ano mín.'],['anoMax','Ano máx.'],['precoMax','Paga até'],['obs','Observações'],['criado','Cadastro']];
+  const cols = [['tipo','Tipo'],['status','Status'],['nome','Nome'],['tel','Telefone'],['dataNasc','Nascimento'],['instagram','Instagram'],['placa','Placa'],['marca','Marca'],['modelo','Modelo'],['versao','Versão'],['anoFab','Ano fab.'],['anoMod','Ano mod.'],['comb','Combustível'],['cor','Cor'],['km','Km'],['fipeValor','FIPE'],['fipeCod','Código FIPE'],['fipeMes','Mês FIPE'],['oferta','Oferta'],['pedido','Cliente pede'],['anoMin','Ano mín.'],['anoMax','Ano máx.'],['precoMax','Paga até'],['precoVenda','Preço de venda'],['valorCompra','Loja pagou'],['valorVenda','Vendido por'],['dataVenda','Data da venda'],['obs','Observações'],['criado','Cadastro']];
   const cel = v => { let s = String(v??''); if(/^[=+\-@]/.test(s)) s="'"+s; return /[;"\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; };
   const linhas = [cols.map(c=>c[1]).join(';'), ...DB.leads.map(l=>cols.map(([k])=>cel(k==='tipo'?(l.tipo==='venda'?'Quer vender':'Procurando'):k==='criado'?dataBR(l.criado):l[k])).join(';'))];
   baixar(`crm-loja-${hoje()}.csv`, '﻿'+linhas.join('\r\n'), 'text/csv;charset=utf-8');
@@ -1240,21 +1383,30 @@ $('impJson').addEventListener('change', async e=>{
 /* ======================== NAVEGAÇÃO ======================== */
 const TITULOS = {
   avaliar:['Avaliar carro','Fotografe a placa, veja a FIPE, faça sua oferta e cadastre o cliente.'],
-  vendas:['Querem vender','Clientes que trouxeram o carro para avaliar.'],
-  compras:['Procurando carro','Clientes que querem um carro que você ainda não tem.'],
+  vendas:['Clientes','Quem trouxe o carro para avaliar.'],
+  compras:['Clientes','Quem procura um carro que a loja ainda não tem.'],
+  estoque:['Estoque','Carros da loja. Quando entra um carro, o app avisa quem procura um assim.'],
+  aniver:['Clientes','Aniversariantes: parabenize pelo WhatsApp com um toque.'],
   cruz:['Cruzamentos','Quem procura × quem tem o carro. Um toque abre o WhatsApp.'],
   painel:['Resultados','Vendas, faturamento e lucro do mês.']
 };
+const GRUPO_CLIENTES = ['vendas','compras','aniver'];
+let ultimoCliente = 'vendas';
 function irPara(v){
+  if(v==='clientes') v = ultimoCliente;
+  if(GRUPO_CLIENTES.includes(v)) ultimoCliente = v;
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-selected', String(b.dataset.ir===v)));
   document.querySelectorAll('.view').forEach(s=>s.hidden = s.id!=='v-'+v);
   document.querySelector('nav.tabs').hidden = v==='login';
-  document.querySelectorAll('nav.tabs button').forEach(b=>{ if(b.dataset.v===v) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+  const navV = GRUPO_CLIENTES.includes(v) ? 'clientes' : v;
+  document.querySelectorAll('nav.tabs button').forEach(b=>{ if(b.dataset.v===navV) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   $('titulo').textContent = TITULOS[v][0]; $('subtitulo').textContent = TITULOS[v][1];
   $('modo').hidden = v!=='avaliar';
   if(v!=='login'){ try{ history.replaceState(null,'','#'+v); }catch(_){} }
   window.scrollTo(0,0);
 }
 document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click', ()=>irPara(b.dataset.v)));
+document.addEventListener('click', e=>{ const b = e.target.closest('.seg button[data-ir]'); if(b) irPara(b.dataset.ir); });
 
 /* ======================== INICIALIZAÇÃO ======================== */
 ['foto','fotoArq'].forEach(id=>$(id).addEventListener('change', e=>{ const f=e.target.files[0]; if(f) lerPlacaDaFoto(f); e.target.value=''; }));

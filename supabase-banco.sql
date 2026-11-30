@@ -69,3 +69,11 @@ alter table public.leads
   add column if not exists valor_venda  integer,   -- por quanto a loja vendeu, em reais
   add column if not exists valor_compra integer,   -- quanto a loja pagou ao dono, em reais
   add column if not exists data_venda   date;
+
+-- Atualização (30/11/2026): estoque, aniversariantes e Instagram.
+alter table public.leads alter column nome drop not null;   -- carro de estoque pode não ter dono cadastrado
+alter table public.leads
+  add column if not exists data_nasc   date,     -- ano 1900 = ano não informado
+  add column if not exists instagram   text,
+  add column if not exists preco_venda integer,  -- preço anunciado do carro no estoque
+  add column if not exists parabens_em date;     -- último dia em que o cliente foi parabenizado
