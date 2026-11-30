@@ -135,6 +135,14 @@ details[open] summary{margin-bottom:12px}
 .sec-tit{margin:10px 0 0;font-size:13px;font-weight:600;color:var(--muted)}
 .ig{color:var(--blue);text-decoration:none;font-weight:600}
 .ok-txt{color:var(--ok);font-weight:600;font-size:13px}
+.busca-fora{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.busca-fora .nums{flex:1 1 100%}
+.btn-site{min-height:40px;padding:8px 12px;font-size:14px;background:var(--surface);border:1px solid var(--line);color:var(--fg);border-radius:10px;text-decoration:none;display:inline-flex;align-items:center;font-weight:600}
+.chip.site{background:var(--blue-soft);color:var(--blue)}
+.chip.st{background:var(--bg);color:var(--muted)}
+.an-st{display:flex;flex-wrap:wrap;gap:6px}
+.an-st button{min-height:36px;padding:4px 10px;font-size:13px;background:var(--bg);border:1px solid var(--line);color:var(--fg)}
+.an-st button[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
 .mes{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .mes strong{font:700 24px var(--f-plate);text-transform:uppercase}
 .mes button{min-width:46px;font-size:20px}
@@ -252,6 +260,7 @@ footer{font-size:12px;color:var(--muted);text-align:center}
       </label>
       <div class="chips" id="chips" aria-label="Oferta como porcentagem da FIPE"></div>
       <div class="status" id="ofertaInfo"></div>
+      <div class="busca-fora" id="buscaAval" hidden></div>
       <button class="btn-primary" id="cadVenda">Cadastrar cliente que quer vender</button>
     </div>
   </section>
@@ -364,6 +373,7 @@ footer{font-size:12px;color:var(--muted);text-align:center}
   <!-- ======================= CRUZAMENTOS ======================= -->
   <main id="v-cruz" class="view" hidden>
     <div style="display:flex;flex-direction:column;gap:12px">
+      <button class="btn-ghost" id="novoAnuncio">+ Colar anúncio de fora (OLX, Webmotors…)</button>
       <ul class="leads" id="listaX"></ul>
     </div>
   </main>
@@ -378,6 +388,25 @@ footer{font-size:12px;color:var(--muted);text-align:center}
   <button data-v="cruz"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h11l-3-3M20 17H9l3 3"/></svg>Cruzamentos<span class="n" id="nX" hidden></span></button>
   <button data-v="painel"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Resultados</button>
 </nav>
+<dialog id="dlgAn" aria-labelledby="anTit">
+  <form id="anForm" novalidate>
+    <h3 id="anTit">Anúncio de fora</h3>
+    <p class="status" style="margin:0">Copie o link do anúncio no app da OLX ou da Webmotors (Compartilhar → Copiar link) e cole aqui.</p>
+    <div class="field"><label for="anLink">Link do anúncio *</label>
+      <div class="pfield"><input class="in" id="anLink" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://…" style="font:16px var(--f-body);letter-spacing:0;text-transform:none"><button type="button" class="btn-ghost btn-sm" id="anColar">Colar</button></div></div>
+    <label class="field">Para qual cliente? *<select id="anCliente"></select></label>
+    <div class="grid2">
+      <label class="field">Preço anunciado (R$)<input class="in" id="anPreco" inputmode="numeric" autocomplete="off"></label>
+      <label class="field">Telefone do anunciante<input class="in" id="anTel" type="tel" inputmode="tel" autocomplete="off"></label>
+      <label class="field full">Observações (ano, km, cor…)<textarea id="anObs"></textarea></label>
+    </div>
+    <div class="status err" id="anErr"></div>
+    <div class="sticky-acts">
+      <button type="button" class="btn-ghost" id="anCancel">Cancelar</button>
+      <button type="submit" class="btn-primary">Salvar anúncio</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="dlgVenda" aria-labelledby="dvTit">
   <form id="dvForm" novalidate>
     <h3 id="dvTit">Registrar venda</h3>
@@ -476,10 +505,10 @@ let DB = { leads: [] };
 const NUVEM = !!(CONFIG.supabase.url && CONFIG.supabase.chave);
 const sb = NUVEM && window.supabase ? window.supabase.createClient(CONFIG.supabase.url, CONFIG.supabase.chave) : null;
 let usuario = '';
-const CAMPOS_DB = ['tipo','status','nome','tel','placa','marca','modelo','versao','anoFab','anoMod','comb','cor','km','fipeValor','fipeCod','fipeMes','oferta','pedido','anoMin','anoMax','precoMax','obs','descartados','vendidoPara','valorVenda','valorCompra','dataVenda','dataNasc','instagram','precoVenda','parabensEm'];
+const CAMPOS_DB = ['tipo','status','nome','tel','placa','marca','modelo','versao','anoFab','anoMod','comb','cor','km','fipeValor','fipeCod','fipeMes','oferta','pedido','anoMin','anoMax','precoMax','obs','descartados','vendidoPara','valorVenda','valorCompra','dataVenda','dataNasc','instagram','precoVenda','parabensEm','anuncios'];
 const snake = k => k.replace(/[A-Z]/g, m=>'_'+m.toLowerCase());
-const toRow = l => Object.fromEntries(CAMPOS_DB.map(k=>[snake(k), k==='descartados' ? (Array.isArray(l[k]) ? l[k] : []) : (l[k]===''||l[k]==null ? null : l[k])]));
-const fromRow = r => { const o = { id:r.id, criado:r.criado, atualizado:r.atualizado, criadoPor:r.criado_por||'' }; CAMPOS_DB.forEach(k=>o[k]=r[snake(k)]??''); o.descartados = Array.isArray(r.descartados) ? r.descartados : []; return o; };
+const toRow = l => Object.fromEntries(CAMPOS_DB.map(k=>[snake(k), (k==='descartados'||k==='anuncios') ? (Array.isArray(l[k]) ? l[k] : []) : (l[k]===''||l[k]==null ? null : l[k])]));
+const fromRow = r => { const o = { id:r.id, criado:r.criado, atualizado:r.atualizado, criadoPor:r.criado_por||'' }; CAMPOS_DB.forEach(k=>o[k]=r[snake(k)]??''); o.descartados = Array.isArray(r.descartados) ? r.descartados : []; o.anuncios = Array.isArray(r.anuncios) ? r.anuncios : []; return o; };
 const lerLocal = k => { try{ const j = JSON.parse(localStorage.getItem(k)||'null'); return j && Array.isArray(j.leads) ? j : null; }catch(_){ return null; } };
 const escreverLocal = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(_){ return false; } };
 const novoId = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -796,6 +825,9 @@ function mostrarPreco(p, placa, v){
   ultimo = { placa, v, p };
   $('oferta').value = ''; montarChips(); atualizarOfertaInfo();
   $('avalBox').hidden = false;
+  const vb = rascunhoVenda(), am = Number(vb.anoMod)||0;
+  $('buscaAval').innerHTML = vb.modelo ? `<span class="nums">Ver anúncios iguais na região:</span>${botoesBusca({marca:vb.marca, modelo:vb.modelo, anoMin: am?am-1:'', anoMax: am?am+1:''})}` : '';
+  $('buscaAval').hidden = !vb.modelo;
   mostrarInteressados();
 }
 function montarChips(){
@@ -1087,6 +1119,7 @@ $('dlgForm').addEventListener('submit', async e=>{
   catch(err){ $('dlgErr').textContent = 'Não consegui salvar ('+(err.message||err)+'). Confira a internet e tente de novo.'; return; }
   finally{ btn.disabled = false; btn.textContent = 'Salvar'; }
   $('dlg').close();
+  if(tipo==='compra' && id && base.status==='Procurando' && salvo.status!=='Procurando') setTimeout(()=>toast(`${salvo.nome.split(' ')[0]} saiu de "Procurando". Se você salvou alerta dessa busca na Webmotors ou na OLX, lembre de apagar lá.`), 300);
   const ms = tipo==='venda' ? matchesDaVenda(salvo) : matchesDaCompra(salvo);
   if(!id){ irPara(tipo==='compra' ? 'compras' : salvo.status===EST ? 'estoque' : 'vendas'); if(ms.length) toast(`${ms.length} cruzamento${ms.length>1?'s':''} encontrado${ms.length>1?'s':''}! Veja em Cruzamentos.`); }
   if(tipo==='venda' && !id){ limparResultado(); $('resCard').hidden=true; setPlaca(''); $('previewBox').hidden=true; $('ocrStatus').textContent=''; }
@@ -1126,6 +1159,8 @@ function cardCompra(c){
     ${c.obs?`<div class="nums">${esc(c.obs)}</div>`:''}
     ${ms?`<div class="hit">${ms} carro${ms>1?'s combinam':' combina'} · veja em Cruzamentos</div>`:''}
     ${descartadosDaCompra(c)?`<button class="link-x" data-restaurar="${esc(c.id)}">${descartadosDaCompra(c)} carro(s) marcado(s) sem interesse · mostrar de novo</button>`:''}
+    ${compraAtiva(c)?`<div class="busca-fora"><span class="nums">Buscar fora (Salvador e região):</span>${botoesBusca(c)}<button class="btn-site" data-anunciar="${esc(c.id)}">+ Colar anúncio</button></div>`:''}
+    ${anunciosAtivos(c).length?`<div class="hit">${anunciosAtivos(c).length} anúncio(s) de fora em andamento · veja em Cruzamentos</div>`:''}
     <div class="acts"><a class="btn btn-wa btn-sm" href="${esc(waLink(c.tel, `Olá ${c.nome.split(' ')[0]}, tudo bem? Aqui é da ${CONFIG.nomeLoja}.`))}" target="_blank" rel="noopener">WhatsApp</a>
       <button class="btn-ghost btn-sm" data-act="ed" data-id="${esc(c.id)}">Editar</button><button class="btn-ghost btn-sm" data-act="del" data-id="${esc(c.id)}">Excluir</button>
       <span class="nums" style="align-self:center">desde ${esc(dataBR(c.criado))}</span></div>
@@ -1168,7 +1203,7 @@ $('dvForm').addEventListener('submit', async e=>{
   const btn = $('dvForm').querySelector('button[type=submit]'); btn.disabled = true;
   try{
     await salvar({...v, status:'Vendido', valorVenda: valor, valorCompra: custo||'', dataVenda: $('dvData').value || hojeISO(), vendidoPara: c ? c.id : ''});
-    if(c) await salvar({...c, status:'Atendido'});
+    if(c){ const era = c.status; await salvar({...c, status:'Atendido'}); if(era==='Procurando') setTimeout(()=>toast(`${c.nome.split(' ')[0]} foi atendido(a). Se tinha alerta salvo na Webmotors ou na OLX, lembre de apagar.`), 1800); }
     $('dlgVenda').close(); toast('Venda registrada. Veja em Resultados.');
   }catch(err){ $('dvErr').textContent = 'Não consegui salvar ('+err.message+').'; }
   finally{ btn.disabled = false; }
@@ -1226,15 +1261,19 @@ document.addEventListener('click', async e=>{
 
 const abertos = new Set(); // grupos que a pessoa abriu (continuam abertos quando a lista atualiza)
 function renderCruz(){
-  const grupos = compras().filter(compraAtiva).map(c=>({c, xs: cruzamentosDaCompra(c)})).filter(g=>g.xs.length)
-    .sort((a,b)=>(b.xs.filter(x=>x.r.n===2).length - a.xs.filter(x=>x.r.n===2).length) || (b.xs.length - a.xs.length));
-  $('listaX').innerHTML = grupos.length ? grupos.map(({c,xs})=>{
+  const grupos = compras().filter(compraAtiva).map(c=>({c, xs: cruzamentosDaCompra(c), an: anunciosAtivos(c)})).filter(g=>g.xs.length || g.an.length)
+    .sort((a,b)=>(b.xs.filter(x=>x.r.n===2).length - a.xs.filter(x=>x.r.n===2).length) || ((b.xs.length+b.an.length) - (a.xs.length+a.an.length)));
+  $('listaX').innerHTML = grupos.length ? grupos.map(({c,xs,an})=>{
+    const ocultos = anunciosDe(c).filter(a=>a.status==='Sem interesse'||a.status==='Não deu').length;
     const nc = xs.filter(x=>x.r.n===2).length, np = xs.length - nc, nd = descartadosDaCompra(c), pn = c.nome.split(' ')[0];
     return `<li class="lead cruz"><details data-grupo="${esc(c.id)}"${abertos.has(c.id)?' open':''}>
       <summary><span class="car">${esc(c.nome)}</span><span class="desc">procura ${esc(descCompra(c))}</span>
-        <span class="chips-x">${nc?`<span class="chip ok">${nc} combina${nc>1?'m':''}</span>`:''}${np?`<span class="chip quase">${np} parecido${np>1?'s':''}</span>`:''}</span></summary>
+        <span class="chips-x">${nc?`<span class="chip ok">${nc} combina${nc>1?'m':''}</span>`:''}${np?`<span class="chip quase">${np} parecido${np>1?'s':''}</span>`:''}${an.length?`<span class="chip site">${an.length} anúncio${an.length>1?'s':''} de fora</span>`:''}</span></summary>
       <div class="corpo">
-        <div class="acts"><a class="btn btn-wa btn-sm" href="${esc(waLink(c.tel, msgComprador(c, xs[0].v)))}" target="_blank" rel="noopener">Avisar ${esc(pn)}</a><span class="nums" style="align-self:center">${esc(fmtTel(c.tel))}</span></div>
+        <div class="acts">${xs.length?`<a class="btn btn-wa btn-sm" href="${esc(waLink(c.tel, msgComprador(c, xs[0].v)))}" target="_blank" rel="noopener">Avisar ${esc(pn)}</a>`:''}<span class="nums" style="align-self:center">${esc(fmtTel(c.tel))}</span></div>
+        <div class="busca-fora"><span class="nums">Buscar fora:</span>${botoesBusca(c)}<button class="btn-site" data-anunciar="${esc(c.id)}">+ Colar anúncio</button></div>
+        ${an.map(a=>htmlAnuncio(c,a)).join('')}
+        ${ocultos?`<button class="link-x" data-an-restaurar="${esc(c.id)}">${ocultos} anúncio${ocultos>1?'s':''} descartado${ocultos>1?'s':''} · mostrar de novo</button>`:''}
         ${xs.map(({v,r})=>`<div class="sub">
           <div class="top">${v.placa?`<span class="pl">${esc(fmtPlaca(v.placa))}</span>`:''}<span class="car">${esc(carroTxt(v))}${v.anoMod?' · '+esc(v.anoMod):''}</span><span class="chip ${r.n===2?'ok':'quase'}">${r.n===2?'Combina':'Parecido'}</span></div>
           ${r.n===1?`<div class="quase">${esc(r.motivos.join(' · '))}</div>`:''}
@@ -1262,6 +1301,107 @@ document.addEventListener('click', async e=>{
     if(bd){ const v = DB.leads.find(x=>x.id===bd.dataset.carro); toast(`${v ? carroTxt(v) : 'Carro'} tirado da lista de ${c.nome.split(' ')[0]}.`); }
   }catch(err){ (bd||br).disabled = false; toast('Não consegui salvar ('+err.message+').'); }
 });
+/* ======================== BUSCA FORA (Webmotors / OLX) ======================== */
+// Região: Salvador. Webmotors aceita raio; OLX filtra pelo estado (a cidade o Fred escolhe uma vez no app da OLX).
+const MARCA_DO_MODELO = { onix:'chevrolet', prisma:'chevrolet', tracker:'chevrolet', s10:'chevrolet', cruze:'chevrolet', spin:'chevrolet', cobalt:'chevrolet', montana:'chevrolet', celta:'chevrolet', corsa:'chevrolet', agile:'chevrolet',
+  gol:'volkswagen', polo:'volkswagen', virtus:'volkswagen', 't-cross':'volkswagen', nivus:'volkswagen', saveiro:'volkswagen', voyage:'volkswagen', fox:'volkswagen', up:'volkswagen', jetta:'volkswagen', amarok:'volkswagen', taos:'volkswagen', tera:'volkswagen',
+  argo:'fiat', cronos:'fiat', mobi:'fiat', uno:'fiat', strada:'fiat', toro:'fiat', pulse:'fiat', fastback:'fiat', palio:'fiat', siena:'fiat', fiorino:'fiat',
+  hb20:'hyundai', hb20s:'hyundai', creta:'hyundai', tucson:'hyundai', corolla:'toyota', hilux:'toyota', yaris:'toyota', etios:'toyota', sw4:'toyota', 'corolla-cross':'toyota',
+  ka:'ford', ecosport:'ford', ranger:'ford', fiesta:'ford', focus:'ford', territory:'ford', kwid:'renault', sandero:'renault', logan:'renault', duster:'renault', captur:'renault', oroch:'renault',
+  civic:'honda', city:'honda', fit:'honda', 'hr-v':'honda', 'wr-v':'honda', renegade:'jeep', compass:'jeep', commander:'jeep', kicks:'nissan', versa:'nissan', march:'nissan', frontier:'nissan',
+  '208':'peugeot', '2008':'peugeot', '3008':'peugeot', c3:'citroen', 'c4':'citroen', aircross:'citroen', tiggo:'chery', l200:'mitsubishi', outlander:'mitsubishi', sportage:'kia', cerato:'kia' };
+const slug = t => norm(t).toLowerCase().trim().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'');
+function marcaSlug(marca, modelo){
+  let m = norm(marca||''); if(m.includes(' - ')) m = m.split(' - ').pop();
+  m = m.trim().toLowerCase();
+  const fix = { gm:'chevrolet', vw:'volkswagen', 'kia motors':'kia', 'caoa chery':'chery', 'mercedes benz':'mercedes-benz', 'land rover':'land-rover' };
+  if(fix[m]) m = fix[m];
+  if(!m){ m = MARCA_DO_MODELO[modeloSlug(modelo)] || ''; }
+  return m.replace(/\s+/g,'-');
+}
+const modeloSlug = modelo => slug(String(modelo||'').trim().split(/\s+/)[0]);
+const OLX_MARCA = { chevrolet:'gm-chevrolet', volkswagen:'vw-volkswagen', kia:'kia-motors' };
+function linkWebmotors(c){
+  const mk = marcaSlug(c.marca, c.modelo), md = modeloSlug(c.modelo);
+  const q = new URLSearchParams({ tipoveiculo:'carros', localizacao:'-12.9722286,-38.5014201x50km', estadocidade:'Bahia-Salvador' });
+  if(mk && md){ q.set('marca1', mk); q.set('modelo1', md); }
+  if(c.anoMin) q.set('anode', c.anoMin); if(c.anoMax) q.set('anoate', c.anoMax); if(c.precoMax) q.set('precoate', c.precoMax);
+  return `https://www.webmotors.com.br/carros/ba-salvador${mk&&md?`/${mk}/${md}`:''}?${q}`;
+}
+function linkOLX(c){
+  const mk = marcaSlug(c.marca, c.modelo), md = modeloSlug(c.modelo);
+  const q = new URLSearchParams();
+  if(c.precoMax) q.set('pe', c.precoMax); if(c.anoMin) q.set('rs', c.anoMin); if(c.anoMax) q.set('re', c.anoMax);
+  if(!(mk && md) && md) q.set('q', c.modelo);
+  return `https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios${mk&&md?`/${OLX_MARCA[mk]||mk}/${md}`:''}/estado-ba${String(q)?'?'+q:''}`;
+}
+const botoesBusca = c => `<a class="btn-site" href="${esc(linkWebmotors(c))}" target="_blank" rel="noopener">Webmotors</a><a class="btn-site" href="${esc(linkOLX(c))}" target="_blank" rel="noopener">OLX</a>`;
+
+/* ======================== ANÚNCIOS DE FORA ======================== */
+const ANUNCIO_FIM = ['Sem interesse','Não deu','Comprei'];
+const ST_AN = ['Liguei','Negociando','Comprei','Não deu'];
+const anunciosDe = c => Array.isArray(c.anuncios) ? c.anuncios : [];
+const anunciosAtivos = c => anunciosDe(c).filter(a=>!ANUNCIO_FIM.includes(a.status));
+const siteDe = u => { const h = (()=>{ try{ return new URL(u).hostname; }catch(_){ return ''; } })(); return /olx\./.test(h)?'OLX':/webmotors\./.test(h)?'Webmotors':/icarros\./.test(h)?'iCarros':/mobiauto\./.test(h)?'Mobiauto':/facebook\.|fb\./.test(h)?'Facebook':/mercadoli[vb]re/.test(h)?'Mercado Livre':'Anúncio'; };
+function abrirAnuncio(clienteId){
+  const ativos = compras().filter(compraAtiva);
+  if(!ativos.length){ toast('Cadastre antes o cliente que está procurando o carro.'); return; }
+  $('anCliente').innerHTML = '<option value="">Escolha o cliente</option>' + ativos.map(c=>`<option value="${esc(c.id)}"${c.id===clienteId?' selected':''}>${esc(c.nome)} · ${esc(descCompra(c))}</option>`).join('');
+  ['anLink','anPreco','anTel','anObs'].forEach(id=>$(id).value=''); $('anErr').textContent='';
+  $('dlgAn').showModal();
+}
+$('novoAnuncio').addEventListener('click', ()=>abrirAnuncio(''));
+$('anCancel').addEventListener('click', ()=>$('dlgAn').close());
+$('anTel').addEventListener('input', e=>{ e.target.value = fmtTel(e.target.value); });
+$('anColar').addEventListener('click', async ()=>{
+  try{ const t = (await navigator.clipboard.readText()||'').trim(); const m = t.match(/https?:\/\/\S+/); $('anLink').value = m ? m[0] : t; if(!m) $('anErr').textContent='O que estava copiado não parece um link. Confira.'; }
+  catch(_){ $('anErr').textContent = 'O celular não deixou colar automático. Toque e segure no campo do link e escolha "Colar".'; $('anLink').focus(); }
+});
+$('anForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const url = $('anLink').value.trim(), c = DB.leads.find(x=>x.id===$('anCliente').value);
+  if(!/^https?:\/\//i.test(url)){ $('anErr').textContent = 'Cole o link do anúncio (começa com https://).'; $('anLink').focus(); return; }
+  if(!c){ $('anErr').textContent = 'Escolha para qual cliente é o anúncio.'; $('anCliente').focus(); return; }
+  if(anunciosDe(c).some(a=>a.url===url)){ $('anErr').textContent = 'Esse anúncio já foi anotado para esse cliente.'; return; }
+  const novo = { id: novoId(), url, site: siteDe(url), preco: parseMoney($('anPreco').value)||'', tel: $('anTel').value.replace(/\D/g,''), obs: $('anObs').value.trim(), status:'Novo', criado: new Date().toISOString(), por: usuario };
+  const btn = $('anForm').querySelector('button[type=submit]'); btn.disabled = true;
+  abertos.add(c.id);
+  try{ await salvar({...c, anuncios: [...anunciosDe(c), novo]}); $('dlgAn').close(); irPara('cruz'); toast(`Anúncio salvo em ${c.nome.split(' ')[0]}.`); }
+  catch(err){ $('anErr').textContent = 'Não consegui salvar ('+err.message+').'; }
+  finally{ btn.disabled = false; }
+});
+function htmlAnuncio(c, a){
+  const fim = ANUNCIO_FIM.includes(a.status);
+  return `<div class="sub">
+    <div class="top"><span class="chip site">${esc(a.site||'Anúncio')}</span><span class="car">${a.preco?esc(fmtR(a.preco)):'Anúncio de fora'}</span><span class="chip st">${esc(a.status==='Novo'?'Ainda não liguei':a.status)}</span></div>
+    ${a.obs?`<div class="nums">${esc(a.obs)}</div>`:''}
+    <div class="acts"><a class="btn btn-ghost btn-sm" href="${esc(a.url)}" target="_blank" rel="noopener">Abrir anúncio</a>
+      ${a.tel?`<a class="btn btn-ghost btn-sm" href="tel:+55${esc(a.tel)}">Ligar ${esc(fmtTel(a.tel))}</a><a class="btn btn-wa btn-sm" href="${esc(waLink(a.tel, 'Olá! Vi o seu anúncio e tenho um cliente interessado. Ainda está disponível?'))}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>
+    ${fim?'':`<div class="an-st">${ST_AN.map(st=>`<button type="button" data-an="${esc(c.id)}|${esc(a.id)}" data-st="${esc(st)}" aria-pressed="${a.status===st}">${esc(st)}</button>`).join('')}<button type="button" class="sem" data-an="${esc(c.id)}|${esc(a.id)}" data-st="Sem interesse">Sem interesse</button></div>`}
+  </div>`;
+}
+document.addEventListener('click', async e=>{
+  const b = e.target.closest('[data-an]'), br = e.target.closest('[data-an-restaurar]'), bn = e.target.closest('[data-anunciar]');
+  if(bn){ abrirAnuncio(bn.dataset.anunciar); return; }
+  if(!b && !br) return;
+  const [cid, aid] = b ? b.dataset.an.split('|') : [br.dataset.anRestaurar, null];
+  const c = DB.leads.find(x=>x.id===cid); if(!c) return;
+  let alvo = null;
+  const anuncios = anunciosDe(c).map(a=>{
+    if(b && a.id===aid){ alvo = {...a, status: b.dataset.st, atualizado: new Date().toISOString()}; return alvo; }
+    if(br && (a.status==='Sem interesse'||a.status==='Não deu')) return {...a, status:'Novo'};
+    return a;
+  });
+  (b||br).disabled = true;
+  try{
+    await salvar({...c, anuncios});
+    if(alvo && alvo.status==='Comprei'){
+      toast('Ótimo! Complete os dados do carro para ele entrar no estoque.');
+      abrirForm('venda', { status: EST, valorCompra: alvo.preco||'', obs: `Comprado de anúncio (${alvo.site}): ${alvo.url}${alvo.obs?' · '+alvo.obs:''}`, tel: alvo.tel||'' });
+    } else if(alvo && (alvo.status==='Sem interesse'||alvo.status==='Não deu')) toast('Anúncio tirado da lista.');
+  }catch(err){ (b||br).disabled = false; toast('Não consegui salvar ('+err.message+').'); }
+});
+
 /* ======================== ESTOQUE ======================== */
 const estoque = () => vendas().filter(v=>v.status===EST);
 const diasDesde = iso => iso ? Math.max(0, Math.floor((Date.now()-new Date(iso).getTime())/864e5)) : 0;

@@ -77,3 +77,6 @@ alter table public.leads
   add column if not exists instagram   text,
   add column if not exists preco_venda integer,  -- preço anunciado do carro no estoque
   add column if not exists parabens_em date;     -- último dia em que o cliente foi parabenizado
+
+-- Atualização (30/11/2026): anúncios de fora (OLX, Webmotors…) anotados no cliente que procura carro.
+alter table public.leads add column if not exists anuncios jsonb not null default '[]'::jsonb;
