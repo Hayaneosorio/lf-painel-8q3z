@@ -163,6 +163,7 @@ footer{font-size:12px;color:var(--muted);text-align:center}
       </div>
       <label class="field" id="novaSenhaField" hidden>Nova senha (mínimo 8 caracteres) <input class="in" id="lNova" type="password" autocomplete="new-password"></label>
       <button class="btn-primary" type="submit" id="loginBtn">Entrar</button>
+      <button class="btn-ghost" type="button" id="esqueciBtn">Esqueci minha senha / primeiro acesso</button>
       <div class="status" id="loginStatus" role="status"></div>
     </form>
   </main>
@@ -1018,7 +1019,7 @@ const abrirApp = () => irPara(TITULOS[hashInicial] && hashInicial!=='login' ? ha
 let modoNovaSenha = false, assinado = false;
 function mostrarLogin(novaSenha=false){
   modoNovaSenha = novaSenha;
-  $('loginCampos').hidden = novaSenha; $('novaSenhaField').hidden = !novaSenha;
+  $('loginCampos').hidden = novaSenha; $('novaSenhaField').hidden = !novaSenha; $('esqueciBtn').hidden = novaSenha;
   $('loginTit').textContent = novaSenha ? 'Crie sua senha de acesso' : 'Entre com seu e-mail e senha';
   $('loginBtn').textContent = novaSenha ? 'Salvar nova senha' : 'Entrar';
   $('loginStatus').textContent = '';
@@ -1052,6 +1053,15 @@ $('loginForm').addEventListener('submit', async e=>{
     }
   }catch(err){ st.textContent = err.message; st.className = 'status err'; }
   finally{ $('loginBtn').disabled = false; }
+});
+$('esqueciBtn').addEventListener('click', async ()=>{
+  const st = $('loginStatus'), email = $('lEmail').value.trim();
+  if(!/@/.test(email)){ st.textContent = 'Digite seu e-mail no campo acima e toque de novo.'; st.className = 'status err'; $('lEmail').focus(); return; }
+  $('esqueciBtn').disabled = true;
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  $('esqueciBtn').disabled = false;
+  if(error){ st.textContent = /rate|limit|seconds/i.test(error.message) ? 'Muitos e-mails enviados em pouco tempo. Tente de novo em alguns minutos.' : 'Não consegui enviar ('+error.message+').'; st.className = 'status err'; return; }
+  st.textContent = 'Se esse e-mail tiver acesso, chegou um link para criar a senha. Abra o e-mail neste aparelho.'; st.className = 'status ok';
 });
 $('sairBtn').addEventListener('click', async ()=>{
   await sb.auth.signOut(); usuario = ''; DB = { leads: [] };
