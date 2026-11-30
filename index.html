@@ -115,7 +115,8 @@ details[open] summary{margin-bottom:12px}
 .lead .nums b{color:var(--fg);font-weight:600;white-space:nowrap}
 .lead .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 .lead .acts>*{flex:0 1 auto}
-.lead .hit{font-size:13px;color:var(--ok);font-weight:600}
+.lead .hit,.cruz .hit{font-size:13px;color:var(--ok);font-weight:600}
+.cruz .quase{font-size:13px;color:var(--warn);font-weight:600}
 .empty{color:var(--muted);text-align:center;padding:24px 8px;font-size:14px}
 .cruz{display:flex;flex-direction:column;gap:8px}
 .cruz .sub{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px}
@@ -439,21 +440,29 @@ try{ navigator.storage && navigator.storage.persist && navigator.storage.persist
 
 /* ======================== CRUZAMENTO ======================== */
 // Uma procura combina com um carro se marca/modelo batem, o ano está na faixa e o preço cabe (tolerância 5%).
-function combina(c, v){
-  if(!c.marca && !c.modelo) return false;
-  if(c.marca){ const a=norm(c.marca), b=norm(v.marca); if(!b || !(b.includes(a)||a.includes(b))) return false; }
-  if(c.modelo){ const alvo = norm([v.marca,v.modelo,v.versao].join(' ')); if(!tokens(c.modelo).every(t=>alvo.includes(t))) return false; }
-  const ano = Number(v.anoMod)||0;
-  if(ano && c.anoMin && ano < Number(c.anoMin)) return false;
-  if(ano && c.anoMax && ano > Number(c.anoMax)) return false;
+/* Compara o que o cliente procura (c) com um carro (v).
+   n=2 "Combina": marca/modelo batem, ano dentro da faixa e preço até 5% acima do que ele paga.
+   n=1 "Parecido": marca/modelo batem, mas o ano está até 2 anos fora da faixa e/ou o preço até 15% acima.
+   n=0: não serve (marca ou modelo diferente, ou longe demais). */
+const TOL_ANOS = 2, TOL_PRECO = 0.15;
+function avaliarCombina(c, v){
+  if(!c.marca && !c.modelo) return { n:0 };
+  if(c.marca){ const a=norm(c.marca), b=norm(v.marca); if(!b || !(b.includes(a)||a.includes(b))) return { n:0 }; }
+  if(c.modelo){ const alvo = norm([v.marca,v.modelo,v.versao].join(' ')); if(!tokens(c.modelo).every(t=>alvo.includes(t))) return { n:0 }; }
+  const motivos = [], ano = Number(v.anoMod)||0;
+  if(ano && c.anoMin && ano < Number(c.anoMin)){ if(Number(c.anoMin)-ano > TOL_ANOS) return { n:0 }; motivos.push(`ano ${ano} (procura a partir de ${c.anoMin})`); }
+  if(ano && c.anoMax && ano > Number(c.anoMax)){ if(ano-Number(c.anoMax) > TOL_ANOS) return { n:0 }; motivos.push(`ano ${ano} (procura até ${c.anoMax})`); }
   const preco = v.pedido || v.fipeValor || v.oferta || 0;
-  if(c.precoMax && preco && preco > c.precoMax*1.05) return false;
-  return true;
+  if(c.precoMax && preco && preco > c.precoMax*1.05){ if(preco > c.precoMax*(1+TOL_PRECO)) return { n:0 }; motivos.push(`${fmtR(preco)} (paga até ${fmtR(c.precoMax)})`); }
+  return { n: motivos.length ? 1 : 2, motivos };
 }
+const combina = (c, v) => avaliarCombina(c, v).n === 2;
 const vendaAtiva = v => v.status!=='Vendido';
 const compraAtiva = c => c.status==='Procurando';
 const matchesDaCompra = c => vendas().filter(v=>vendaAtiva(v) && combina(c,v));
 const matchesDaVenda = v => compras().filter(c=>compraAtiva(c) && combina(c,v));
+// Exatos primeiro, depois os parecidos, cada um com o motivo da diferença.
+const cruzamentosDaCompra = c => vendas().filter(vendaAtiva).map(v=>({ v, r: avaliarCombina(c,v) })).filter(x=>x.r.n>0).sort((a,b)=>b.r.n-a.r.n);
 
 const msgVendedor = v => `Olá ${v.nome.split(' ')[0]}, tudo bem? Aqui é da ${CONFIG.nomeLoja}. Você ainda está com o ${[v.marca,v.modelo,v.anoMod].filter(Boolean).join(' ')}? Tenho um cliente procurando um carro assim e posso melhorar a proposta.`;
 const msgComprador = (c,v) => `Olá ${c.nome.split(' ')[0]}, tudo bem? Aqui é da ${CONFIG.nomeLoja}. Apareceu um ${[v.marca,v.modelo,v.versao,v.anoMod].filter(Boolean).join(' ')} que combina com o que você procura. Quer saber mais?`;
@@ -503,13 +512,94 @@ let worker = null;
 async function getWorker(){
   if(worker) return worker;
   worker = await Tesseract.createWorker('eng', 1, { logger: m => { if(m.status==='recognizing text') $('bar').style.width = Math.round(m.progress*100)+'%'; }});
-  await worker.setParameters({ tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-', tessedit_pageseg_mode:'11' });
   return worker;
+}
+/* Acha a placa Mercosul pela faixa azul de cima: mede o ângulo da faixa (a foto pode estar torta)
+   e devolve a posição do retângulo branco logo abaixo dela, onde ficam as letras. */
+function localizarPlaca(img){
+  const iw = img.naturalWidth||img.width, ih = img.naturalHeight||img.height;
+  const SW = 320, s = SW/iw, SH = Math.max(1, Math.round(ih*s));
+  const cv = document.createElement('canvas'); cv.width=SW; cv.height=SH;
+  const cx = cv.getContext('2d', { willReadFrequently:true }); cx.drawImage(img,0,0,SW,SH);
+  const px = cx.getImageData(0,0,SW,SH).data, N = SW*SH;
+  const azul = new Uint8Array(N), cinza = new Float32Array(N);
+  for(let i=0,j=0;j<N;i+=4,j++){ const r=px[i],g=px[i+1],b=px[i+2]; cinza[j]=r*.299+g*.587+b*.114; azul[j]=(b>55&&b-r>25&&b-g>12)?1:0; }
+  const visto = new Uint8Array(N); let melhor = null;
+  for(let st=0; st<N; st++){
+    if(!azul[st]||visto[st]) continue;
+    const pilha=[st], pts=[]; visto[st]=1;
+    while(pilha.length){ const k=pilha.pop(); pts.push(k); const x=k%SW, y=(k/SW)|0;
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx=x+dx, ny=y+dy; if(nx<0||ny<0||nx>=SW||ny>=SH) continue; const q=ny*SW+nx; if(azul[q]&&!visto[q]){ visto[q]=1; pilha.push(q); } } }
+    if(pts.length<25 || pts.length>N*0.2) continue;
+    let mx=0,my=0; for(const k of pts){ mx+=k%SW; my+=(k/SW)|0; } mx/=pts.length; my/=pts.length;
+    let sxx=0,syy=0,sxy=0; for(const k of pts){ const dx=k%SW-mx, dy=((k/SW)|0)-my; sxx+=dx*dx; syy+=dy*dy; sxy+=dx*dy; }
+    const ang = 0.5*Math.atan2(2*sxy, sxx-syy); let ux=Math.cos(ang), uy=Math.sin(ang); if(ux<0){ ux=-ux; uy=-uy; }
+    const vx=-uy, vy=ux;
+    let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;
+    for(const k of pts){ const dx=k%SW-mx, dy=((k/SW)|0)-my, a=dx*ux+dy*uy, b=dx*vx+dy*vy; if(a<a0)a0=a; if(a>a1)a1=a; if(b<b0)b0=b; if(b>b1)b1=b; }
+    const L=a1-a0, T=b1-b0+1;
+    if(L<25 || L/T<4 || Math.abs(Math.atan2(uy,ux))>0.62) continue;
+    let claros=0,tot=0;
+    for(let i=0;i<20;i++) for(let j=0;j<8;j++){ const a=a0+(a1-a0)*i/19, b=b1+2+(L*0.25-2)*j/7, x=Math.round(mx+a*ux+b*vx), y=Math.round(my+a*uy+b*vy);
+      if(x>=0&&y>=0&&x<SW&&y<SH){ tot++; if(cinza[y*SW+x]>120) claros++; } }
+    const claro = tot ? claros/tot : 0, nota = claro*L;
+    if(claro>0.4 && (!melhor || nota>melhor.nota)) melhor = { nota, cx:mx/s, cy:my/s, ang:Math.atan2(uy,ux), a0:a0/s, a1:a1/s, vb:b1/s, L:L/s };
+  }
+  return melhor;
+}
+// Recorta a placa já endireitada, em tons de cinza; preto e branco (Otsu) se binario=true; com margem branca.
+function recortarPlaca(img, P, binario){
+  const OW = 700, f = OW/(P.L*1.06), OH = Math.round(P.L*0.26*f), M = 30;
+  const c = document.createElement('canvas'); c.width = OW+2*M; c.height = OH+2*M;
+  const ctx = c.getContext('2d', { willReadFrequently:true }); ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
+  ctx.save(); ctx.beginPath(); ctx.rect(M,M,OW,OH); ctx.clip();
+  ctx.translate(M,M); ctx.scale(f,f); ctx.translate(-(P.a0-P.L*0.03), -(P.vb+P.L*0.01)); ctx.rotate(-P.ang); ctx.translate(-P.cx,-P.cy);
+  ctx.drawImage(img,0,0); ctx.restore();
+  const d = ctx.getImageData(M,M,OW,OH), p = d.data, n = OW*OH, g = new Uint8ClampedArray(n);
+  let min=255,max=0; for(let i=0,j=0;j<n;i+=4,j++){ const v=(p[i]*.299+p[i+1]*.587+p[i+2]*.114)|0; g[j]=v; if(v<min)min=v; if(v>max)max=v; }
+  const k = 255/Math.max(1,max-min); for(let j=0;j<n;j++) g[j]=(g[j]-min)*k;
+  let lim = 128;
+  if(binario){ const h=new Array(256).fill(0); for(let j=0;j<n;j++) h[g[j]]++; let sum=0; for(let t=0;t<256;t++) sum+=t*h[t];
+    let sB=0,wB=0,maxV=-1; for(let t=0;t<256;t++){ wB+=h[t]; if(!wB) continue; const wF=n-wB; if(!wF) break; sB+=t*h[t]; const mB=sB/wB, mF=(sum-sB)/wF, v=wB*wF*(mB-mF)*(mB-mF); if(v>maxV){ maxV=v; lim=t; } } }
+  let manter = null;
+  if(binario){
+    // Fica só com manchas do tamanho de uma letra: some com bordas, "BR", QR code e sujeira.
+    const esc = new Uint8Array(n); for(let j=0;j<n;j++) esc[j] = g[j]<=lim ? 1 : 0;
+    const visto = new Uint8Array(n); manter = new Uint8Array(n);
+    for(let st=0; st<n; st++){
+      if(!esc[st]||visto[st]) continue;
+      const pilha=[st], pts=[]; visto[st]=1; let x0=OW,x1=0,y0=OH,y1=0;
+      while(pilha.length){ const k=pilha.pop(); pts.push(k); const x=k%OW, y=(k/OW)|0; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y;
+        for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){ const nx=x+dx, ny=y+dy; if(nx<0||ny<0||nx>=OW||ny>=OH) continue; const q=ny*OW+nx; if(esc[q]&&!visto[q]){ visto[q]=1; pilha.push(q); } } }
+      const w=x1-x0+1, h=y1-y0+1;
+      if(h>=0.45*OH && h<=0.98*OH && w<=0.25*OW && w>=0.02*OW && x0>1 && x1<OW-2) for(const k of pts) manter[k]=1;
+    }
+  }
+  for(let i=0,j=0;j<n;i+=4,j++){ const v = binario ? (manter[j]?0:255) : g[j]; p[i]=p[i+1]=p[i+2]=v; }
+  ctx.putImageData(d,M,M);
+  return c;
+}
+async function lerCom(w, canvas, psm){
+  await w.setParameters({ tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-', tessedit_pageseg_mode: String(psm) });
+  const { data } = await w.recognize(canvas);
+  return extrairPlaca(data.text);
 }
 async function ocrDaImagem(img){
   const w = await getWorker();
-  const { data } = await w.recognize(prepararImagem(img));
-  return extrairPlaca(data.text);
+  const P = localizarPlaca(img);
+  if(P){
+    // Lê a placa recortada de 3 jeitos e fica com o resultado que mais se repete (o preto e branco desempata).
+    const votos = {}, ordem = [];
+    const tentativas = [[true,7,3],[true,8,2],[false,7,1]];
+    for(const [bin,psm,peso] of tentativas){
+      const r = await lerCom(w, recortarPlaca(img,P,bin), psm);
+      if(r){ votos[r]=(votos[r]||0)+peso; ordem.push(r); }
+    }
+    const melhor = Object.keys(votos).sort((a,b)=>votos[b]-votos[a])[0];
+    if(melhor) return melhor;
+  }
+  // Sem faixa azul (placa antiga cinza) ou leitura falhou: tenta a foto inteira.
+  return lerCom(w, prepararImagem(img), 11);
 }
 async function lerPlacaDaFoto(file){
   const st = $('ocrStatus'); st.className='status';
@@ -928,17 +1018,19 @@ function renderCompras(){
   $('listaC').innerHTML = l.length ? l.map(cardCompra).join('') : `<li class="empty">${compras().length?'Nenhuma procura com esse filtro.':'Quando um cliente pedir um carro que não está na loja, cadastre aqui. O app avisa quando aparecer alguém vendendo um carro assim.'}</li>`;
 }
 function renderCruz(){
-  const grupos = compras().filter(compraAtiva).map(c=>({c, ms: matchesDaCompra(c)})).filter(g=>g.ms.length);
-  $('listaX').innerHTML = grupos.length ? grupos.map(({c,ms})=>`<li class="lead cruz">
+  const grupos = compras().filter(compraAtiva).map(c=>({c, xs: cruzamentosDaCompra(c)})).filter(g=>g.xs.length).map(g=>({...g, ms: g.xs.map(x=>x.v)}))
+    .sort((a,b)=>b.xs[0].r.n-a.xs[0].r.n);
+  $('listaX').innerHTML = grupos.length ? grupos.map(({c,ms,xs})=>`<li class="lead cruz">
       <div class="top"><span class="car">${esc(c.nome)} procura ${esc(descCompra(c))}</span></div>
       <div class="acts"><a class="btn btn-wa btn-sm" href="${esc(waLink(c.tel, msgComprador(c, ms[0])))}" target="_blank" rel="noopener">Avisar ${esc(c.nome.split(' ')[0])}</a><span class="nums" style="align-self:center">${esc(fmtTel(c.tel))}</span></div>
-      ${ms.map(v=>`<div class="sub">
+      ${xs.map(({v,r})=>`<div class="sub">
         <div class="top">${v.placa?`<span class="pl">${esc(fmtPlaca(v.placa))}</span>`:''}<span class="car">${esc(carroTxt(v))}${v.anoMod?' · '+esc(v.anoMod):''}</span><span class="badge ${badgeCls(v.status)}">${esc(v.status)}</span></div>
+        <div class="${r.n===2?'hit':'quase'}">${r.n===2 ? 'Combina com o que procura' : 'Parecido: '+esc(r.motivos.join(' · '))}</div>
         <div class="nums">${/Comprei/.test(v.status)?'<b>Já está no estoque.</b> ':`Dono: <b>${esc(v.nome)}</b> · ${esc(fmtTel(v.tel))} · `}FIPE <b>${esc(fmtR(v.fipeValor))}</b> · ofertei <b>${esc(fmtR(v.oferta))}</b> · pede <b>${esc(fmtR(v.pedido))}</b></div>
         <div class="acts">${/Comprei/.test(v.status)?'':`<a class="btn btn-wa btn-sm" href="${esc(waLink(v.tel, msgVendedor(v)))}" target="_blank" rel="noopener">Falar com ${esc(v.nome.split(' ')[0])}</a>`}
           <a class="btn btn-ghost btn-sm" href="${esc(waLink(c.tel, msgComprador(c, v)))}" target="_blank" rel="noopener">Oferecer a ${esc(c.nome.split(' ')[0])}</a></div>
       </div>`).join('')}
-    </li>`).join('') : `<li class="empty">Nenhum cruzamento agora. Quando um carro avaliado combinar com o que algum cliente procura (marca, modelo, ano e preço), ele aparece aqui com os dois contatos.</li>`;
+    </li>`).join('') : `<li class="empty">Nenhum cruzamento agora. Quando um carro avaliado combinar com o que algum cliente procura (mesma marca e modelo; ano e preço iguais ou próximos), ele aparece aqui com os dois contatos.</li>`;
   return grupos.length;
 }
 function badge(id, n){ $(id).hidden = !n; $(id).textContent = n>99?'99+':n; }
