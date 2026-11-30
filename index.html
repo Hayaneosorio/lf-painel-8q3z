@@ -320,6 +320,7 @@ footer{font-size:12px;color:var(--muted);text-align:center}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
 {
+const HASH_ABERTURA = location.hash; // guardado antes do Supabase limpar o link do convite
 /* ======================== CONFIGURAÇÃO ======================== */
 const CONFIG = {
   // Provedor que converte PLACA -> dados do veículo (serviço pago). Vazio = escolher o carro na FIPE.
@@ -1073,9 +1074,11 @@ $('migrarBtn').addEventListener('click', async ()=>{
   if(!sb){ irPara('login'); $('loginStatus').textContent = 'Não consegui carregar a conexão com o banco. Confira a internet e recarregue a página.'; $('loginStatus').className='status err'; $('loginBtn').disabled = true; return; }
   sb.auth.onAuthStateChange((ev)=>{ if(ev==='PASSWORD_RECOVERY') mostrarLogin(true); });
   const { data } = await sb.auth.getSession();
-  const precisaSenha = /type=(recovery|invite)/.test(location.hash);
+  const precisaSenha = /type=(recovery|invite|signup)/.test(HASH_ABERTURA);
+  const erroLink = /error/.test(HASH_ABERTURA) && decodeURIComponent((HASH_ABERTURA.match(/error_description=([^&]*)/)||[])[1]||'').replace(/\+/g,' ');
   if(data.session && precisaSenha){ try{ history.replaceState(null,'',location.pathname); }catch(_){} mostrarLogin(true); }
-  else if(data.session) await entrou(data.session); else mostrarLogin();
+  else if(data.session) await entrou(data.session);
+  else { mostrarLogin(); if(erroLink){ try{ history.replaceState(null,'',location.pathname); }catch(_){} $('loginStatus').textContent = 'Esse link de convite expirou ou já foi usado. Peça um novo convite.'; $('loginStatus').className = 'status err'; } }
 })();
 }
 </script>
